@@ -1,0 +1,297 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Message, HermesAction } from '@/types/hermes';
+import type { TabId, DomainId } from '@/data/portfolio';
+import {
+  streamHermesReply,
+  resetHermesHistory,
+  type HermesHistoryMessage,
+} from '@/lib/hermesClient';
+
+const STORAGE_KEY = 'hermes:messages:v1';
+const HISTORY_LIMIT = 20;
+
+interface UseHermesProps {
+  lang: 'fr' | 'en';
+  onNavigateTab?: (tabId: TabId) => void;
+  onNavigateDomain?: (domainId: DomainId) => void;
+  onContactForm?: () => void;
+  onDownloadCV?: () => void;
+}
+
+const createWelcomeMessage = (lang: 'fr' | 'en'): Message => ({
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    lang === 'fr'
+      ? 'Bonjour 👋\n\nJe suis Kym, l\'assistante IA de Keyssel Ymélé. Je peux vous aider à découvrir son univers professionnel.'
+      : 'Hello 👋\n\nI am Kym, Keyssel Ymélé\'s AI assistant. I can help you discover his professional universe.',
+  timestamp: new Date(),
+});
+
+function loadMessages(lang: 'fr' | 'en'): Message[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [createWelcomeMessage(lang)];
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return [createWelcomeMessage(lang)];
+    }
+
+    const messages = (parsed as unknown[])
+      .filter(
+        (m): m is Record<string, unknown> =>
+          !!m &&
+          typeof m === 'object' &&
+          typeof (m as Record<string, unknown>).id === 'string' &&
+          ((m as Record<string, unknown>).role === 'user' ||
+            (m as Record<string, unknown>).role === 'assistant') &&
+          typeof (m as Record<string, unknown>).content === 'string'
+      )
+      .map((m) => {
+        const stored = m as unknown as Message & { timestamp?: string };
+        return {
+          ...stored,
+          timestamp: new Date(stored.timestamp ?? Date.now()),
+        } as Message;
+      });
+
+    return messages.length > 0 ? messages : [createWelcomeMessage(lang)];
+  } catch {
+    return [createWelcomeMessage(lang)];
+  }
+}
+
+export function useHermes({
+  lang,
+  onNavigateTab,
+  onNavigateDomain,
+  onContactForm,
+  onDownloadCV,
+}: UseHermesProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>(() => loadMessages(lang));
+  const [streamingContent, setStreamingContent] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retriableMessage, setRetriableMessage] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<HermesAction | null>(null);
+
+  // Références toujours à jour (corrige la race condition sur l'historique).
+  const messagesRef = useRef<Message[]>(messages);
+  const langRef = useRef<'fr' | 'en'>(lang);
+  const busyRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
+  // Persistance de la conversation (localStorage).
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(
+          messages.map((m) => ({ ...m, timestamp: m.timestamp.toISOString() }))
+        )
+      );
+    } catch {
+      // mode privé / quota plein : on ignore silencieusement
+    }
+  }, [messages]);
+
+  // Message de bienvenue qui suit la langue (si la conversation est vierge).
+  useEffect(() => {
+    setMessages((prev) => {
+      const onlyWelcome = prev.length === 1 && prev[0].id === 'welcome';
+      return onlyWelcome ? [createWelcomeMessage(lang)] : prev;
+    });
+  }, [lang]);
+
+  // Abandon de la requête en cours au démontage du composant.
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const executeAction = useCallback(
+    (action: HermesAction) => {
+      switch (action.type) {
+        case 'navigate_tab':
+          if (action.payload) onNavigateTab?.(action.payload as TabId);
+          break;
+        case 'navigate_domain':
+          if (action.payload) onNavigateDomain?.(action.payload as DomainId);
+          break;
+        case 'contact_form':
+          onContactForm?.();
+          break;
+        case 'download_cv':
+          onDownloadCV?.();
+          break;
+        default:
+          break;
+      }
+    },
+    [onNavigateTab, onNavigateDomain, onContactForm, onDownloadCV]
+  );
+
+  const buildHistory = useCallback(
+    (source: Message[]): HermesHistoryMessage[] =>
+      source
+        .filter((m) => m.id !== 'welcome')
+        .slice(-HISTORY_LIMIT)
+        .map((m) => ({
+          role: m.role === 'user' ? ('user' as const) : ('assistant' as const),
+          content: m.content,
+        })),
+    []
+  );
+
+  const performRequest = useCallback(
+    async (historyOverride?: HermesHistoryMessage[]) => {
+      busyRef.current = true;
+      setIsTyping(true);
+      setError(null);
+      setStreamingContent('');
+      setPendingAction(null);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      // Historique envoyé à l'IA. Le paramètre est prioritaire : il permet de
+      // passer le tout dernier message SANS attendre le rendu React (voir sendMessage).
+      const history = historyOverride ?? buildHistory(messagesRef.current);
+
+      try {
+        await streamHermesReply(
+          history,
+          langRef.current,
+          {
+            onDelta: (text) => setStreamingContent(text),
+            onDone: (reply, suggestions, action) => {
+              const assistantMessage: Message = {
+                id: crypto.randomUUID(),
+                role: 'assistant',
+                content: reply,
+                timestamp: new Date(),
+                suggestions,
+                action: action ?? undefined,
+              };
+              setMessages((prev) => {
+                const next = [...prev, assistantMessage];
+                messagesRef.current = next;
+                return next;
+              });
+              setStreamingContent('');
+              if (action) setPendingAction(action);
+            },
+          },
+          controller.signal
+        );
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Une erreur est survenue.';
+        setError(message);
+        // Réessayable seulement si ce n'est pas une annulation volontaire.
+        if (!(err instanceof DOMException && err.name === 'AbortError')) {
+          const lastUser = [...messagesRef.current]
+            .reverse()
+            .find((m) => m.role === 'user');
+          setRetriableMessage(lastUser?.content ?? null);
+        }
+      } finally {
+        busyRef.current = false;
+        setIsTyping(false);
+        abortRef.current = null;
+      }
+    },
+    [buildHistory]
+  );
+
+  const sendMessage = useCallback(
+    (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || busyRef.current) return;
+
+      setError(null);
+      const userMessage: Message = {
+        id: crypto.randomUUID(),
+        role: 'user',
+        content: trimmed,
+        timestamp: new Date(),
+      };
+
+      // IMPORTANT : setMessages exécute son updater de façon ASYNCHRONE (pendant le
+      // rendu). L'ancien code mettait à jour messagesRef dans cet updater puis appelait
+      // performRequest immédiatement : le ref était encore périmé, le dernier message
+      // n'était PAS envoyé à l'IA → réponses génériques / hors sujet.
+      // Ici on met à jour le ref de façon synchrone et on pré-calcule l'historique.
+      const nextMessages = [...messagesRef.current, userMessage];
+      messagesRef.current = nextMessages;
+      const history = buildHistory(nextMessages);
+
+      setMessages(nextMessages);
+      void performRequest(history);
+    },
+    [performRequest, buildHistory]
+  );
+
+  const retry = useCallback(() => {
+    if (!retriableMessage || busyRef.current) return;
+    setError(null);
+    void performRequest();
+  }, [retriableMessage, performRequest]);
+
+  const clearChat = useCallback(() => {
+    abortRef.current?.abort();
+    busyRef.current = false;
+    const welcome = createWelcomeMessage(langRef.current);
+    messagesRef.current = [welcome];
+    setMessages([welcome]);
+    setStreamingContent('');
+    setIsTyping(false);
+    setError(null);
+    setRetriableMessage(null);
+    setPendingAction(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    // Réinitialise aussi l'historique en base (non bloquant, jamais bloquant pour l'UI).
+    resetHermesHistory().catch(() => {});
+  }, []);
+
+  const confirmAction = useCallback(() => {
+    if (pendingAction) executeAction(pendingAction);
+    setPendingAction(null);
+  }, [pendingAction, executeAction]);
+
+  const cancelAction = useCallback(() => {
+    setPendingAction(null);
+  }, []);
+
+  return {
+    isOpen,
+    setIsOpen,
+    messages,
+    streamingContent,
+    isTyping,
+    error,
+    retriableMessage,
+    pendingAction,
+    sendMessage,
+    retry,
+    clearChat,
+    executeAction,
+    confirmAction,
+    cancelAction,
+  };
+}
+
+export type UseHermesReturn = ReturnType<typeof useHermes>;

@@ -1,0 +1,4 @@
+project_id = "rmscgxdndfeoezythcwt"
+
+[functions.hermes]
+verify_jwt = false
