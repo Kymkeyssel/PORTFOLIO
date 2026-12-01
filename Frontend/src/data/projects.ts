@@ -1,0 +1,290 @@
+export interface ProjectCopy {
+  kind: string;
+  pitch: string;
+  context: string;
+  role: string[];
+  outcome: string;
+}
+
+export interface ShowcaseProject {
+  slug: string;
+  name: string;
+  period: string;
+  accent: string;
+  /** Domains (ids from portfolio.ts) this project belongs to. */
+  domains: string[];
+  repo?: string;
+  live?: string;
+  inProgress?: boolean;
+  stack: string[];
+  /** Captures. Without them, the project gets a typographic poster instead. */
+  shots?: { desktop: string; detail?: string; mobile: string };
+  fr: ProjectCopy;
+  en: ProjectCopy;
+}
+
+// Source : src/data/portfolio.ts (version « portfolio-improvements »).
+// Renseigner `repo` ou `live` dès qu'un lien existe : les boutons apparaissent tout seuls.
+export const SHOWCASE: ShowcaseProject[] = [
+  {
+    slug: 'one4all-connect',
+    name: 'ONE4ALL~connect',
+    period: '2023 – 2026',
+    accent: '#7CC4FF',
+    domains: ['dev', 'uiux', 'devops', 'ai'],
+    stack: ['Symfony 6.4', 'React 19', 'PostgreSQL / PostGIS', 'Mercure', 'Mobile Money', 'Docker', 'n8n'],
+    shots: {
+      desktop: '/projects/one4all/hero.webp',
+      detail: '/projects/one4all/covoiturage.webp',
+      mobile: '/projects/one4all/mobile.webp',
+    },
+    fr: {
+      kind: 'Projet personnel IAI',
+      pitch: 'Réserver un bus ou un covoiturage au Cameroun depuis son téléphone, payer en Mobile Money et suivre son trajet.',
+      context:
+        'Au Cameroun, le transport interurbain se réserve encore au guichet, sans paiement mobile ni suivi des trajets.',
+      role: [
+        'Analyse, conception UML et documentation complète',
+        'API Symfony, front React, base PostgreSQL / PostGIS',
+        'Billet QR code, paiement MTN MoMo et Orange Money, suivi temps réel (Mercure)',
+        'Un espace par rôle : voyageur, agence, chauffeur, administrateur',
+        'Infrastructure Docker Compose et agents n8n (chatbot, prédiction de retards)',
+      ],
+      outcome: 'MVP mené de bout en bout sur 3 ans.',
+    },
+    en: {
+      kind: 'IAI personal project',
+      pitch: 'Book a bus or carpool in Cameroon from your phone, pay with Mobile Money and track your trip.',
+      context: 'In Cameroon, intercity transport is still booked at the counter, with no mobile payment and no trip tracking.',
+      role: [
+        'Analysis, UML design and full documentation',
+        'Symfony API, React front end, PostgreSQL / PostGIS database',
+        'QR-code tickets, MTN MoMo and Orange Money payments, real-time tracking (Mercure)',
+        'One space per role: traveler, agency, driver, administrator',
+        'Docker Compose infrastructure and n8n agents (chatbot, delay prediction)',
+      ],
+      outcome: 'MVP delivered end to end over 3 years.',
+    },
+  },
+  {
+    slug: 'az-pulse',
+    name: 'AZ PULSE',
+    period: '2025 – 2026',
+    accent: '#F5C451',
+    domains: ['dev', 'uiux', 'devops', 'ai'],
+    repo: 'https://github.com/Kymkeyssel/AZ_PULSE',
+    inProgress: true,
+    stack: ['Symfony 7.4', 'React 19', 'Tailwind 4', 'PostgreSQL', 'FastAPI', 'Docker', 'n8n'],
+    shots: {
+      desktop: '/projects/az-pulse/hero.webp',
+      detail: '/projects/az-pulse/modules.webp',
+      mobile: '/projects/az-pulse/mobile.webp',
+    },
+    fr: {
+      kind: 'Stage AZ Corporation, L3',
+      pitch: 'Le système d’information interne d’AZ Corporation : CRM, projets, formation, documents et parc IT au même endroit.',
+      context:
+        'Chez AZ Corporation, prospects, projets, formations, documents et parc informatique étaient suivis dans des outils séparés.',
+      role: [
+        'Modules CRM, Workspace, Formation, Knowledge Hub et Infrastructure IT (GLPI)',
+        'Contrôle d’accès RBAC et tableaux de bord par rôle',
+        'Maquettes Google Stitch intégrées en React, audit écran par écran',
+        'Service IA FastAPI avec 5 agents spécialisés, appelé par l’API Symfony',
+        'Conteneurs PostgreSQL, Redis, Mercure, n8n et guide de déploiement',
+      ],
+      outcome: 'MVP en cours : gestion des accès, CRM et tableaux de bord multi-rôles livrés.',
+    },
+    en: {
+      kind: 'AZ Corporation internship, Bachelor year',
+      pitch: 'AZ Corporation’s internal information system: CRM, projects, training, documents and IT assets in one place.',
+      context:
+        'At AZ Corporation, leads, projects, training, documents and IT equipment were tracked in separate tools.',
+      role: [
+        'CRM, Workspace, Training, Knowledge Hub and IT Infrastructure (GLPI) modules',
+        'RBAC access control and role-based dashboards',
+        'Google Stitch mockups built in React, screen-by-screen audit',
+        'FastAPI AI service with 5 specialized agents, called by the Symfony API',
+        'PostgreSQL, Redis, Mercure and n8n containers plus a deployment guide',
+      ],
+      outcome: 'MVP in progress: access management, CRM and multi-role dashboards delivered.',
+    },
+  },
+  {
+    slug: 'az-orienta-ai',
+    name: 'AZ ORIENTA AI',
+    period: '2024 – 2025',
+    accent: '#C792FF',
+    domains: ['dev', 'ai'],
+    stack: ['Symfony 7.3', 'React', 'Tailwind', 'MariaDB', 'JWT', 'n8n'],
+    shots: {
+      desktop: '/projects/orienta/hero.webp',
+      detail: '/projects/orienta/agents-ia.webp',
+      mobile: '/projects/orienta/mobile.webp',
+    },
+    fr: {
+      kind: 'Stage AZ Corporation, DTS',
+      pitch: 'Aider élèves et parents à choisir le bon parcours grâce à un quiz et un conseiller IA.',
+      context: 'Les apprenants d’AZ Corporation et leurs parents manquaient d’un outil pour choisir un parcours adapté.',
+      role: [
+        'Quiz d’orientation élèves et parents, résultats exportables en PDF',
+        'Prise de rendez-vous, messagerie et 4 tableaux de bord',
+        'Conseiller IA n8n alimenté par les réponses au quiz, échanges sécurisés par JWT',
+      ],
+      outcome: 'Projet de fin de DTS : des parcours personnalisés générés à partir des réponses.',
+    },
+    en: {
+      kind: 'AZ Corporation internship, DTS',
+      pitch: 'Helping students and parents choose the right study path with a quiz and an AI advisor.',
+      context: 'AZ Corporation’s learners and their parents lacked a tool to choose the right study path.',
+      role: [
+        'Guidance quizzes for students and parents, PDF export of results',
+        'Appointment booking, messaging and 4 dashboards',
+        'n8n AI advisor fed by quiz answers, JWT-secured exchanges',
+      ],
+      outcome: 'Final DTS project: personalized paths generated from the answers.',
+    },
+  },
+  {
+    slug: 'la-mej',
+    name: 'La MEJ',
+    period: '2025',
+    accent: '#F0B65A',
+    domains: ['dev', 'uiux', 'devops', 'design'],
+    repo: 'https://github.com/Kymkeyssel/Projet-MEJ',
+    live: 'https://lamej-cm.org',
+    stack: ['React', 'TypeScript', 'Tailwind', 'shadcn/ui'],
+    shots: {
+      desktop: '/projects/mej/hero.webp',
+      detail: '/projects/mej/projets.webp',
+      mobile: '/projects/mej/mobile.webp',
+    },
+    fr: {
+      kind: 'Client',
+      pitch: 'Le site de La MEJ, qui accompagne les jeunes entrepreneurs.',
+      context: 'La MEJ n’avait pas de site pour présenter ses programmes.',
+      role: [
+        'Site React + TypeScript : présentation, axes stratégiques, gouvernance, projets',
+        'Photothèque en fenêtre modale et formulaire de contact',
+        'Mise en ligne et configuration du nom de domaine',
+        'Identité visuelle en cours de réalisation',
+      ],
+      outcome: 'Site en ligne : lamej-cm.org.',
+    },
+    en: {
+      kind: 'Client',
+      pitch: 'The website of La MEJ, which supports young entrepreneurs.',
+      context: 'La MEJ had no website to present its programs.',
+      role: [
+        'React + TypeScript site: about, strategy, governance, projects',
+        'Modal photo library and contact form',
+        'Deployment and domain name setup',
+        'Visual identity in progress',
+      ],
+      outcome: 'Live website: lamej-cm.org.',
+    },
+  },
+  {
+    slug: 'ecoair',
+    name: 'EcoAir',
+    period: '2025',
+    accent: '#5BD68A',
+    domains: ['dev', 'uiux', 'devops', 'design'],
+    repo: 'https://github.com/Kymkeyssel/Projet-Ecoair',
+    live: 'https://ecoair-cm.org',
+    stack: ['React', 'Vite', 'Tailwind', 'i18next', 'Framer Motion'],
+    shots: {
+      desktop: '/projects/ecoair/hero.webp',
+      mobile: '/projects/ecoair/mobile.webp',
+    },
+    fr: {
+      kind: 'Client',
+      pitch: 'Le site multilingue d’une association écologiste camerounaise.',
+      context: 'EcoAir voulait présenter ses programmes, publications et partenaires.',
+      role: [
+        'Site React + Tailwind multilingue (i18next)',
+        'Programmes, projets, publications, équipe, partenaires et contact',
+        'Mise en ligne et configuration du nom de domaine',
+        'Identité visuelle en cours de réalisation',
+      ],
+      outcome: 'Site en ligne : ecoair-cm.org.',
+    },
+    en: {
+      kind: 'Client',
+      pitch: 'The multilingual website of a Cameroonian environmental association.',
+      context: 'EcoAir wanted to present its programs, publications and partners.',
+      role: [
+        'Multilingual React + Tailwind site (i18next)',
+        'Programs, projects, publications, team, partners and contact',
+        'Deployment and domain name setup',
+        'Visual identity in progress',
+      ],
+      outcome: 'Live website: ecoair-cm.org.',
+    },
+  },
+  {
+    slug: 'portfolio-hermes',
+    name: 'Portfolio & Hermes',
+    period: '2026',
+    accent: '#B8A9FF',
+    domains: ['uiux', 'devops', 'ai'],
+    repo: 'https://github.com/Kymkeyssel/PORTFOLIO',
+    stack: ['React', 'TypeScript', 'Spline', 'Supabase Edge Functions', 'Gemini'],
+    shots: {
+      desktop: '/projects/portfolio/hero.webp',
+      mobile: '/projects/portfolio/mobile.webp',
+    },
+    fr: {
+      kind: 'Projet personnel',
+      pitch: 'Ce portfolio et Hermes, son assistant IA qui présente mon profil aux recruteurs.',
+      context: 'Un recruteur doit comprendre un profil en moins d’une minute.',
+      role: [
+        'Scène 3D Spline, version FR / EN, respect du mode « animations réduites »',
+        'Assistant Gemini via une Supabase Edge Function : streaming, sorties JSON, actions confirmées',
+        'Secrets côté serveur, CORS et limitation de débit',
+      ],
+      outcome: 'Un assistant disponible à toute heure pour guider les visiteurs.',
+    },
+    en: {
+      kind: 'Personal project',
+      pitch: 'This portfolio and Hermes, its AI assistant that introduces my profile to recruiters.',
+      context: 'A recruiter must understand a profile in under a minute.',
+      role: [
+        'Spline 3D scene, FR / EN versions, reduced-motion support',
+        'Gemini assistant through a Supabase Edge Function: streaming, JSON output, confirmed actions',
+        'Server-side secrets, CORS and rate limiting',
+      ],
+      outcome: 'An assistant available at any hour to guide visitors.',
+    },
+  },
+  {
+    slug: 'identites-visuelles',
+    name: 'Identités visuelles',
+    period: '2025 – 2026',
+    accent: '#FF8FB8',
+    domains: ['design'],
+    inProgress: true,
+    stack: ['Illustrator', 'Photoshop', 'InDesign', 'Canva'],
+    fr: {
+      kind: 'Clients',
+      pitch: 'Logos et chartes graphiques pour La MEJ, EcoAir et une entreprise de BTP.',
+      context: 'Trois organisations qui veulent une image cohérente sur tous leurs supports.',
+      role: [
+        'La MEJ : logo, palette, typographies et déclinaisons',
+        'EcoAir : palette inspirée de la nature et supports de sensibilisation',
+        'Entreprise de BTP : signalétique de chantier, cartes de visite, en-têtes de devis',
+      ],
+      outcome: 'En cours de réalisation.',
+    },
+    en: {
+      kind: 'Clients',
+      pitch: 'Logos and brand guidelines for La MEJ, EcoAir and a construction company.',
+      context: 'Three organizations that want a consistent image across all their materials.',
+      role: [
+        'La MEJ: logo, palette, typography and assets',
+        'EcoAir: nature-inspired palette and awareness materials',
+        'Construction company: site signage, business cards, quote letterheads',
+      ],
+      outcome: 'In progress.',
+    },
+  },
+];

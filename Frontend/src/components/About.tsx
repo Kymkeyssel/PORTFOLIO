@@ -1,7 +1,7 @@
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from './SectionHeader';
 import {
-  Download, Award, Sparkles, Briefcase, ArrowRight, Code2, GraduationCap,
+  Download, Award, Sparkles, Briefcase, ArrowRight, Code2, GraduationCap, Wrench,
 } from 'lucide-react';
 import type { TabId } from '@/data/portfolio';
 
@@ -95,23 +95,49 @@ export default function About({ onNavigate }: Props) {
         <div
           role="list"
           aria-label={lang === 'fr' ? 'Certifications et diplômes' : 'Certifications and degrees'}
-          className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+          className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
         >
-          {tData.CERTIFICATIONS.map((c, i) => (
-            <article key={c.title} role="listitem" className="glass-card flex min-w-0 items-center gap-3 p-3 sm:block sm:p-5"
-              style={{ animation: `fadeUp 0.6s ${i * 0.08}s both` }}>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-400/15 text-xl sm:h-12 sm:w-12"
-                style={{ border: '1px solid rgba(167,139,250,0.3)' }}>
-                {c.emoji}
-              </span>
-              <div className="min-w-0 flex-1 sm:mt-3">
-                <h3 className="text-sm font-semibold leading-snug text-white">{c.title}</h3>
-                <p className="mt-1 text-xs text-white/50">{c.org}</p>
-              </div>
-              <span className="shrink-0 rounded-full bg-violet-400/10 px-2.5 py-1 text-[10px] font-semibold text-violet-200 sm:mt-3 sm:inline-block">
-                {c.year}
-              </span>
-            </article>
+          {tData.CERTIFICATIONS.map((c, i) => {
+            const inProgress = c.status === 'in_progress';
+            return (
+              <article key={c.title} role="listitem"
+                className={`glass-card flex min-w-0 items-center gap-3 p-3 sm:block sm:p-5 ${inProgress ? 'border-dashed' : ''}`}
+                style={{ animation: `fadeUp 0.6s ${i * 0.08}s both` }}>
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-xl sm:h-12 sm:w-12 ${inProgress ? 'bg-amber-300/10' : 'bg-violet-400/15'}`}
+                  style={{ border: inProgress ? '1px dashed rgba(252,211,77,0.4)' : '1px solid rgba(167,139,250,0.3)' }}>
+                  {c.emoji}
+                </span>
+                <div className="min-w-0 flex-1 sm:mt-3">
+                  <h3 className="text-sm font-semibold leading-snug text-white">{c.title}</h3>
+                  <p className="mt-1 text-xs text-white/50">{c.org}</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold sm:mt-3 sm:inline-block ${inProgress ? 'bg-amber-300/10 text-amber-200' : 'bg-violet-400/10 text-violet-200'}`}>
+                  {inProgress ? (lang === 'fr' ? 'En cours' : 'In progress') : c.year}
+                </span>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Boîte à outils */}
+      <section className="mt-24">
+        <SectionHeader icon={Wrench} label={lang === 'fr' ? 'Outils' : 'Tools'} title={lang === 'fr' ? 'Ma boîte à outils' : 'My toolbox'}
+          subtitle={lang === 'fr' ? 'Les logiciels et services que j’utilise au quotidien.' : 'The software and services I use day to day.'}
+          accent="from-violet-400 via-fuchsia-400 to-sky-400" chip="#a78bfa" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tData.TOOLBOX.map((group, i) => (
+            <div key={group.title} className="glass-card p-5"
+              style={{ animation: `fadeUp 0.6s ${i * 0.07}s both` }}>
+              <h3 className="text-sm font-semibold text-white">{group.title}</h3>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {group.tools.map((tool) => (
+                  <li key={tool} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80">
+                    {tool}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </section>
@@ -137,7 +163,7 @@ export default function About({ onNavigate }: Props) {
         <SectionHeader icon={Code2} label={t('profiles_title')} title={t('about_expertise_title')}
           subtitle={t('about_expertise_subtitle')}
           accent="from-violet-400 via-fuchsia-400 to-sky-400" chip="#a78bfa" />
-        <div className="-mx-4 flex snap-x snap-mandatory touch-pan-x gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
+        <div className="-mx-4 flex snap-x snap-mandatory touch-pan-x gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
           {tData.DOMAINS_META.map((d, i) => {
             const Icon = d.icon;
             return (

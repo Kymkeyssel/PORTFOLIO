@@ -1,5 +1,6 @@
 import type { Skill } from '@/data/portfolio';
 import { useState } from 'react';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Props {
   skills: Skill[];
@@ -10,6 +11,7 @@ interface Props {
 export default function SkillChart({ skills, chip, domain }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
+  const { lang } = useLanguage();
 
   const dismissHint = () => setShowHint(false);
 
@@ -21,9 +23,7 @@ export default function SkillChart({ skills, chip, domain }: Props) {
         return <BarChart skills={skills} chip={chip} hovered={hovered} onHover={setHovered} />;
       case 'uiux':
         return <RadarChart skills={skills} chip={chip} hovered={hovered} onHover={setHovered} />;
-      case 'maintenance':
-        return <GaugeChart skills={skills} chip={chip} hovered={hovered} onHover={setHovered} />;
-      case 'cloud':
+      case 'devops':
         return <VerticalBarChart skills={skills} chip={chip} hovered={hovered} onHover={setHovered} />;
       case 'ai':
         return <NetworkChart skills={skills} chip={chip} hovered={hovered} onHover={setHovered} />;
@@ -43,13 +43,13 @@ export default function SkillChart({ skills, chip, domain }: Props) {
       {showHint && (
         <div className="absolute top-2 left-2 z-10">
           <div className="glass-strong rounded-2xl px-4 py-2.5 text-[10px] text-white/90 shadow-xl max-w-[180px] leading-tight">
-            Passer le curseur sur un point
+            {lang === 'fr' ? 'Survolez un point' : 'Hover over a point'}
             <br />
-            pour visualiser
+            {lang === 'fr' ? 'pour voir le détail' : 'to see the details'}
             <button
               onClick={dismissHint}
               className="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition text-[9px] font-bold"
-              aria-label="Fermer"
+              aria-label={lang === 'fr' ? 'Fermer' : 'Close'}
             >
               ok
             </button>
@@ -225,45 +225,6 @@ function RadarChart({ skills, chip, hovered, onHover }: { skills: Skill[]; chip:
         );
       })}
     </svg>
-  );
-}
-
-function GaugeChart({ skills, chip, hovered, onHover }: { skills: Skill[]; chip: string; hovered: string | null; onHover: (v: string | null) => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-4 px-2 sm:grid-cols-4 sm:px-4">
-      {skills.map((skill) => {
-        const isHovered = hovered === skill.name;
-        const circumference = 2 * Math.PI * 36;
-        const offset = circumference - (skill.level / 100) * circumference;
-        return (
-          <div
-            key={skill.name}
-            className="flex flex-col items-center gap-2 cursor-pointer"
-            onMouseEnter={() => onHover(`${skill.name} — ${skill.level}%`)}
-            onMouseLeave={() => onHover(null)}
-          >
-            <svg viewBox="0 0 80 80" className="w-16 h-16">
-              <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
-              <circle
-                cx="40" cy="40" r="36" fill="none" stroke={chip} strokeWidth="6"
-                strokeDasharray={circumference}
-                strokeDashoffset={offset}
-                strokeLinecap="round"
-                transform="rotate(-90 40 40)"
-                className="transition-all duration-1000 ease-out"
-                style={{ filter: isHovered ? `drop-shadow(0 0 6px ${chip}88)` : 'none' }}
-              />
-              <text x="40" y="44" textAnchor="middle" fill="white" fontSize="12" fontWeight="700" fontFamily="Sora, sans-serif">
-                {skill.level}%
-              </text>
-            </svg>
-            <span className={`text-[10px] text-center leading-tight transition-colors duration-300 ${isHovered ? 'text-white font-semibold' : 'text-white/40'}`} style={{ maxWidth: 70 }}>
-              {skill.name}
-            </span>
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

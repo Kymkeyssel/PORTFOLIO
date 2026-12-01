@@ -6,14 +6,13 @@ import {
   Code2,
   Palette,
   PenTool,
-  Wrench,
-  Cloud,
+  Server,
   Cpu,
   type LucideIcon,
 } from 'lucide-react';
 
 export type TabId = 'home' | 'about' | 'profiles' | 'contact';
-export type DomainId = 'dev' | 'design' | 'uiux' | 'maintenance' | 'cloud' | 'ai';
+export type DomainId = 'dev' | 'design' | 'uiux' | 'devops' | 'ai';
 
 export interface Tab {
   id: TabId;
@@ -50,6 +49,9 @@ export interface Service {
 export interface ProjectCase {
   title: string;
   emoji: string;
+  /** Where the project comes from, e.g. internship, client, personal project. */
+  kind?: string;
+  status?: 'in_progress';
   context: string;
   approach: string;
   results: string;
@@ -64,6 +66,7 @@ export interface DomainData {
   intro: string;
   splineUrl: string;
   splineHint: string;
+  tools: string[];
   skills: Skill[];
   services: Service[];
   projects: ProjectCase[];
@@ -80,9 +83,14 @@ export interface Profile {
   location: string;
   bio: string;
   resume: string;
+  /** Leave a URL empty to hide that platform's icon on the site. */
   links: {
     github: string;
     linkedin: string;
+    upwork: string;
+    fiverr: string;
+    behance: string;
+    dribbble: string;
   };
   cvUrl: string;
 }
@@ -97,8 +105,15 @@ export interface Testimonial {
 export interface Certification {
   title: string;
   org: string;
+  /** Year obtained; empty while the certification is in progress. */
   year: string;
   emoji: string;
+  status: 'obtained' | 'in_progress';
+}
+
+export interface ToolGroup {
+  title: string;
+  tools: string[];
 }
 
 export interface SoftSkill {
@@ -144,7 +159,7 @@ export const TABS: Tab[] = [
 export const DOMAINS_META: DomainMeta[] = [
   {
     id: "dev",
-    label: "Développement Web",
+    label: "Développement Web Full-Stack",
     short: "Dev",
     icon: Code2,
     accent: "from-emerald-400 via-teal-400 to-cyan-400",
@@ -182,30 +197,17 @@ export const DOMAINS_META: DomainMeta[] = [
     heroTitle2: "EXPERIENCE"
   },
   {
-    id: "maintenance",
-    label: "Maintenance IT",
-    short: "IT",
-    icon: Wrench,
-    accent: "from-amber-400 via-orange-400 to-red-400",
-    glow: "rgba(251,191,36,0.45)",
-    chip: "#fbbf24",
-    tagline: "Vos outils, toujours opérationnels",
-    portraitPos: "float-br",
-    heroTitle1: "IT & REPAIR",
-    heroTitle2: "SERVICES"
-  },
-  {
-    id: "cloud",
-    label: "Cloud",
-    short: "Cloud",
-    icon: Cloud,
+    id: "devops",
+    label: "DevOps & Déploiement",
+    short: "DevOps",
+    icon: Server,
     accent: "from-sky-400 via-blue-400 to-indigo-400",
     glow: "rgba(56,189,248,0.45)",
     chip: "#38bdf8",
-    tagline: "Certifié Google Cloud",
+    tagline: "Du code local à la mise en ligne",
     portraitPos: "center",
-    heroTitle1: "CLOUD",
-    heroTitle2: "ENGINEERING"
+    heroTitle1: "DEVOPS &",
+    heroTitle2: "DEPLOYMENT"
   },
   {
     id: "ai",
@@ -226,740 +228,593 @@ export const PROFILE: Profile = {
   name: "Keyssel YMELE",
   firstName: "Keyssel",
   lastName: "YMELE",
-  role: "Ingénieur des travaux informatiques dans le domaine du génie logiciel",
+  role: "Ingénieur des Travaux Informatiques (Génie Logiciel) · Développeur Web Full-Stack",
   portrait: "/keyssel.png",
-  email: "Kymekeyss19@mail.com",
+  email: "kym-keyssel19@outlook.com",
   phone: "+237 683106556",
-  location: "Yaounde, Cameroun · Disponible en remote",
-  bio: "Je conçois et je construis des produits numériques complets — du logo au déploiement cloud passant par le développement, l'UI/UX design la creation d'identite visuelle et la maintenance. Polyvalent, curieux et obsédé par le détail.",
-  resume: "Un parcours hybride entre création visuelle et d'ingénierie. Je transforme des idées en produits réels, performants et utiles.",
+  location: "Yaoundé, Cameroun · Disponible en remote",
+  bio: "Diplômé en génie logiciel de l'IAI Cameroun, je conçois et développe des applications web complètes : API Symfony, interfaces React, bases de données, intégrations IA et mise en ligne. Curieux, rigoureux et attaché aux projets utiles.",
+  resume: "Trois passages chez AZ Corporation, un projet personnel mûri pendant trois ans et deux sites clients en ligne : je transforme des besoins réels en produits qui fonctionnent.",
   links: {
-    github: "https://github.com/keyssel-ymele",
-    linkedin: "https://www.linkedin.com/in/keyssel-ymele",
+    github: "https://github.com/Kymkeyssel",
+    linkedin: "",
+    upwork: "",
+    fiverr: "",
+    behance: "",
+    dribbble: "",
   },
   cvUrl: "/YMELE-KITIO-Keyssel-CV.pdf"
 };
 
 export const DOMAINS: Record<DomainId, DomainData> = {
   dev: {
-    intro: "Développeur web junior freelance, je transforme des maquettes en applications rapides, accessibles et maintenables. Stack moderne, code propre, livrables réels.",
+    intro: "Développeur web full-stack, je conçois des applications complètes : API REST avec Symfony, interfaces React, bases de données relationnelles, authentification et gestion des rôles.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Scène 3D interactive — glissez pour explorer.",
+    tools: ["VS Code", "Git & GitHub", "Postman", "Composer", "npm", "Symfony CLI", "Chrome DevTools", "phpMyAdmin / pgAdmin"],
     skills: [
       {
         name: "HTML5 / CSS3 / Tailwind",
-        level: 92,
-        blurb: "Sémantique & responsive"
-      },
-      {
-        name: "JavaScript (ES2023)",
-        level: 88,
-        blurb: "Vanilla & modules"
-      },
-      {
-        name: "TypeScript",
-        level: 82,
-        blurb: "Typage strict"
+        level: 90,
+        blurb: "Responsive & accessible"
       },
       {
         name: "React + Vite",
-        level: 86,
-        blurb: "Hooks, suspense"
+        level: 85,
+        blurb: "Composants, hooks, routing"
       },
       {
-        name: "Node.js / Express",
-        level: 75,
-        blurb: "APIs REST"
-      },
-      {
-        name: "Supabase / PostgreSQL",
-        level: 78,
-        blurb: "Auth, RLS, edge functions"
-      },
-      {
-        name: "Git / GitHub Actions",
+        name: "JavaScript / TypeScript",
         level: 80,
-        blurb: "CI/CD de base"
+        blurb: "ES2023, typage"
       },
       {
-        name: "Vercel / Netlify",
-        level: 84,
-        blurb: "Déploiement continu"
+        name: "Symfony / PHP 8",
+        level: 80,
+        blurb: "API REST, Doctrine ORM"
+      },
+      {
+        name: "PostgreSQL / MariaDB",
+        level: 75,
+        blurb: "Modélisation, PostGIS"
+      },
+      {
+        name: "Authentification & rôles",
+        level: 78,
+        blurb: "JWT, RBAC"
+      },
+      {
+        name: "Git / GitHub",
+        level: 85,
+        blurb: "Versionnage & collaboration"
+      },
+      {
+        name: "Tests (PHPUnit, Vitest)",
+        level: 60,
+        blurb: "Qualité du code"
       }
     ],
     services: [
       {
         title: "Sites vitrines",
-        desc: "Landing pages performantes, SEO de base."
+        desc: "Sites rapides, responsives et multilingues, mis en ligne avec votre nom de domaine."
       },
       {
-        title: "Web apps",
-        desc: "Dashboards & outils internes avec auth."
+        title: "Applications web",
+        desc: "Plateformes métier avec comptes, rôles et tableaux de bord."
       },
       {
-        title: "E-commerce",
-        desc: "Boutiques Stripe + gestion de stock."
+        title: "API & back-end",
+        desc: "API REST Symfony sécurisées et documentées."
       },
       {
         title: "Refonte",
-        desc: "Migration vers React/Vite, audit de perf."
+        desc: "Modernisation d'un site existant vers React + Tailwind."
       }
     ],
     projects: [
       {
-        title: "Nova Shop",
-        emoji: "🛒",
-        context: "Boutique en ligne locale avec panier instable et aucun paiement intégré.",
-        approach: "React + Supabase + Stripe, state temps réel, tests e2e Playwright.",
-        results: "+40 % de conversion, panier 0 bug, déploiement en 3 semaines.",
-        tags: [
-          "React",
-          "Supabase",
-          "Stripe"
-        ]
+        title: "ONE4ALL~connect",
+        emoji: "🚌",
+        kind: "Projet personnel IAI",
+        context: "Au Cameroun, le transport interurbain se réserve encore au guichet, sans paiement mobile ni suivi des trajets.",
+        approach: "Plateforme bus + covoiturage : API Symfony 6.4, React 19, PostgreSQL / PostGIS, réservation avec billet QR code, paiement Mobile Money (MTN MoMo, Orange Money), suivi en temps réel (Mercure) et un espace par rôle : voyageur, agence, chauffeur, administrateur.",
+        results: "MVP mené de bout en bout sur 3 ans : analyse, conception UML, développement et documentation.",
+        tags: ["Symfony", "React", "PostgreSQL", "Mobile Money"]
       },
       {
-        title: "TaskFlow",
-        emoji: "✓",
-        context: "Équipe dispersée, suivi des tâches sur Excel, pertes de données.",
-        approach: "App React + Node + WebSocket, sync temps réel, rôles utilisateurs.",
-        results: "6 équipes onboardées, -70 % de tâches perdues, uptime 99,5 %.",
-        tags: [
-          "React",
-          "Node",
-          "WebSocket"
-        ]
+        title: "AZ PULSE",
+        emoji: "🏢",
+        kind: "Stage AZ Corporation · L3",
+        context: "Chez AZ Corporation, prospects, projets, formations, documents et parc informatique étaient suivis dans des outils séparés : difficile d'avoir une vue claire de l'activité.",
+        approach: "Système d'information interne modulaire : CRM, Workspace (projets et tâches), Formation, Knowledge Hub, Infrastructure IT (intégration GLPI) et tableaux de bord par rôle. Symfony 7.4, React 19, Tailwind 4, PostgreSQL, contrôle d'accès RBAC.",
+        results: "MVP en cours : gestion des accès (demande, validation, activation), CRM et tableaux de bord multi-rôles livrés.",
+        tags: ["Symfony", "React", "PostgreSQL", "RBAC"]
       },
       {
-        title: "Portfolio CMS",
-        emoji: "🎨",
-        context: "Créatifs sans solution simple pour publier leurs œuvres.",
-        approach: "Vite + Supabase, éditeur visuel drag & drop, RLS par utilisateur.",
-        results: "15 créatifs actifs, mise en ligne en 10 min par portfolio.",
-        tags: [
-          "Vite",
-          "Supabase"
-        ]
+        title: "AZ ORIENTA AI",
+        emoji: "🧭",
+        kind: "Stage AZ Corporation · DTS",
+        context: "Les apprenants d'AZ Corporation et leurs parents manquaient d'un outil pour choisir un parcours adapté.",
+        approach: "Quiz d’orientation élèves et parents, résultats exportables en PDF, prise de rendez-vous, messagerie et assistant IA (n8n). Symfony 7.3, React, Tailwind, MariaDB, JWT, 4 tableaux de bord.",
+        results: "Projet de fin de DTS : des parcours personnalisés générés à partir des réponses au quiz.",
+        tags: ["Symfony", "React", "MariaDB", "n8n"]
       },
       {
-        title: "DevBlog",
-        emoji: "✍",
-        context: "Blog technique lent, sans recherche, SEO faible.",
-        approach: "React + PostgreSQL, recherche full-text, flux RSS, MDX.",
-        results: "Temps de chargement /3, +60 % de trafic organique en 2 mois.",
-        tags: [
-          "React",
-          "PostgreSQL"
-        ]
+        title: "Site de La MEJ",
+        emoji: "🤝",
+        kind: "Client",
+        context: "La MEJ, qui accompagne les jeunes entrepreneurs, n'avait pas de site pour présenter ses programmes.",
+        approach: "Site React + TypeScript : présentation, axes stratégiques, gouvernance, projets, photothèque et contact.",
+        results: "Site en ligne : lamej-cm.org.",
+        tags: ["React", "TypeScript", "Tailwind"],
+        links: { demo: "https://lamej-cm.org" }
+      },
+      {
+        title: "Site d'EcoAir",
+        emoji: "🌿",
+        kind: "Client",
+        context: "EcoAir, association écologiste camerounaise, voulait présenter ses programmes, publications et partenaires.",
+        approach: "Site React + Tailwind multilingue (i18next) : programmes, projets, publications, équipe, partenaires et formulaire de contact.",
+        results: "Site en ligne : ecoair-cm.org.",
+        tags: ["React", "i18n", "Tailwind"],
+        links: { demo: "https://ecoair-cm.org" }
       }
     ]
   },
   design: {
-    intro: "Designer graphique, je donne vie aux marques : identité visuelle, logo, charte graphique, déclinaisons print & digital. Créatif, rigoureux, sensible à la typographie.",
+    intro: "Designer graphique freelance depuis 2025, je crée des identités visuelles cohérentes : logo, palette, typographies et déclinaisons print et digitales.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Mascotte 3D — cliquez pour interagir.",
+    tools: ["Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign", "Adobe Firefly", "Canva", "Figma"],
     skills: [
       {
         name: "Identité visuelle",
-        level: 90,
-        blurb: "Logo + charte complète"
-      },
-      {
-        name: "Branding",
-        level: 88,
-        blurb: "Plateforme de marque"
+        level: 75,
+        blurb: "Logo + charte"
       },
       {
         name: "Logo design",
-        level: 89,
+        level: 75,
         blurb: "Vectoriel & déclinable"
       },
       {
         name: "Typographie",
-        level: 84,
-        blurb: "Pairing & hiérarchie"
+        level: 70,
+        blurb: "Choix & hiérarchie"
       },
       {
-        name: "Illustration",
-        level: 80,
-        blurb: "Flat & éditorial"
+        name: "Branding",
+        level: 70,
+        blurb: "Cohérence de marque"
       },
       {
-        name: "Print / Packaging",
-        level: 76,
-        blurb: "Mise en page & BAT"
+        name: "Print",
+        level: 65,
+        blurb: "Cartes, flyers, affiches"
       },
       {
         name: "Adobe Illustrator",
-        level: 91,
+        level: 75,
         blurb: "Logo & vecteurs"
       },
       {
-        name: "Photoshop / InDesign",
+        name: "Adobe Photoshop",
+        level: 75,
+        blurb: "Retouche & visuels"
+      },
+      {
+        name: "Canva",
         level: 85,
-        blurb: "Retouche & print"
+        blurb: "Visuels réseaux sociaux"
       }
     ],
     services: [
       {
-        title: "Charte graphique",
-        desc: "Logo, couleurs, typographies, règles d'usage."
+        title: "Logo & charte graphique",
+        desc: "Logo, couleurs, typographies et règles d'usage."
       },
       {
-        title: "Branding complet",
-        desc: "Naming, plateforme, territoire de marque."
+        title: "Supports print",
+        desc: "Cartes de visite, flyers, affiches, kakémonos."
       },
       {
-        title: "Déclinaisons",
-        desc: "Cartes, flyers, réseaux sociaux, packaging."
+        title: "Visuels réseaux sociaux",
+        desc: "Modèles cohérents pour publier régulièrement."
       },
       {
         title: "Refonte de logo",
-        desc: "Modernisation tout en gardant l'ADN."
+        desc: "Modernisation tout en gardant l'ADN de la marque."
       }
     ],
     projects: [
       {
-        title: "Maison Baobab",
-        emoji: "🌳",
-        context: "Marque de mode africaine sans identité forte, logo daté.",
-        approach: "Recherche, naming, logo vectoriel, charte complète, déclinaisons print.",
-        results: "Identité déployée sur 6 supports, +35 % d'engagement Instagram.",
-        tags: [
-          "Branding",
-          "Logo",
-          "Print"
-        ]
+        title: "Identité visuelle — La MEJ",
+        emoji: "🤝",
+        kind: "Client",
+        status: "in_progress",
+        context: "Après la création de son site, La MEJ a besoin d’une image cohérente sur tous ses supports.",
+        approach: "Logo, palette, typographies, charte graphique et déclinaisons : réseaux sociaux, documents et print.",
+        results: "En cours de réalisation.",
+        tags: ["Branding", "Logo", "Charte"]
       },
       {
-        title: "Café Lumen",
-        emoji: "☕",
-        context: "Torréfacteur bio sans packaging cohérent.",
-        approach: "Logo, palette, packaging, illustrations, BAT impression.",
-        results: "3 références lancées, marge +20 %, visibilité locale doublée.",
-        tags: [
-          "Logo",
-          "Packaging"
-        ]
+        title: "Identité visuelle — EcoAir",
+        emoji: "🌿",
+        kind: "Client",
+        status: "in_progress",
+        context: "Une association écologiste dont l’image doit refléter son engagement pour l’environnement.",
+        approach: "Logo, palette inspirée de la nature, charte graphique et supports de sensibilisation.",
+        results: "En cours de réalisation.",
+        tags: ["Branding", "Logo", "Print"]
       },
       {
-        title: "Festival Téranga",
-        emoji: "🎪",
-        context: "Festival culturel sans affiche forte, identité éclatée.",
-        approach: "Direction artistique, affiche, identité événementielle, signalétique.",
-        results: "5 000 visiteurs, identité reconnue, reconduite 2 années.",
-        tags: [
-          "Affiche",
-          "Print"
-        ]
-      },
-      {
-        title: "Studio Ndaax",
-        emoji: "✦",
-        context: "Agence créative en lancement, besoin d'un nom et d'une marque.",
-        approach: "Naming, plateforme de marque, logo, charte, templates.",
-        results: "Lancement en 1 mois, 4 clients signés dès le premier trimestre.",
-        tags: [
-          "Naming",
-          "Branding"
-        ]
+        title: "Identité visuelle — entreprise de BTP",
+        emoji: "🏗",
+        kind: "Client",
+        status: "in_progress",
+        context: "Une entreprise de bâtiment et travaux publics qui veut une image solide et professionnelle.",
+        approach: "Logo, charte graphique, signalétique de chantier, cartes de visite et en-têtes de devis et factures.",
+        results: "En cours de réalisation.",
+        tags: ["Branding", "Signalétique"]
       }
     ]
   },
   uiux: {
-    intro: "UX/UI designer, je conçois des interfaces claires et des parcours fluides. De la recherche utilisateur au prototype interactif, en passant par le design system.",
+    intro: "Je conçois des interfaces claires pour des publics variés : parcours par rôle, tableaux de bord lisibles, sites responsives et multilingues. Je pense l'expérience avant d'écrire le code.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Scène 3D — manipulez la composition.",
+    tools: ["Figma", "FigJam", "Google Stitch", "Miro", "Lighthouse"],
     skills: [
       {
-        name: "Design thinking",
-        level: 88,
-        blurb: "Recherche & ideation"
-      },
-      {
         name: "Wireframing",
-        level: 90,
-        blurb: "Low & high fidelity"
+        level: 75,
+        blurb: "Basse & haute fidélité"
       },
       {
-        name: "Prototypage",
-        level: 86,
-        blurb: "Figma interactive"
-      },
-      {
-        name: "Design systems",
-        level: 84,
-        blurb: "Tokens & composants"
-      },
-      {
-        name: "Accessibilité (a11y)",
+        name: "Parcours par rôle",
         level: 80,
-        blurb: "WCAG 2.1"
+        blurb: "Un écran par besoin"
+      },
+      {
+        name: "Tableaux de bord",
+        level: 80,
+        blurb: "Lisibilité des données"
+      },
+      {
+        name: "Responsive design",
+        level: 90,
+        blurb: "Mobile d’abord"
+      },
+      {
+        name: "Figma / Google Stitch",
+        level: 70,
+        blurb: "Maquettes"
+      },
+      {
+        name: "Design system (Tailwind)",
+        level: 75,
+        blurb: "Cohérence visuelle"
       },
       {
         name: "Micro-interactions",
-        level: 82,
-        blurb: "Motion & feedback"
+        level: 75,
+        blurb: "Framer Motion"
       },
       {
-        name: "Figma",
-        level: 93,
-        blurb: "Auto-layout, variants"
-      },
-      {
-        name: "Recherche utilisateur",
-        level: 78,
-        blurb: "Interviews & tests"
+        name: "Accessibilité (WCAG)",
+        level: 65,
+        blurb: "Contrastes, clavier"
       }
     ],
     services: [
-      {
-        title: "Audit UX",
-        desc: "Diagnostic d'utilisabilité + recommandations."
-      },
       {
         title: "Maquettes",
-        desc: "Wireframes & UI haute fidélité sur Figma."
+        desc: "Wireframes et maquettes haute fidélité avant le développement."
       },
       {
-        title: "Design system",
-        desc: "Bibliothèque de composants & tokens."
+        title: "Parcours utilisateurs",
+        desc: "Cartographie des rôles, des écrans et des actions."
       },
       {
-        title: "Prototype",
-        desc: "Démo cliquable pour validation client."
+        title: "Tableaux de bord",
+        desc: "Interfaces de pilotage claires et hiérarchisées."
+      },
+      {
+        title: "Audit UX",
+        desc: "Diagnostic d'un site existant et recommandations."
       }
     ],
     projects: [
       {
-        title: "BankApp",
-        emoji: "🏦",
-        context: "App bancaire avec parcours confus et forte abandon.",
-        approach: "Recherche utilisateurs, wireframes, prototype Figma, tests.",
-        results: "+40 % de rétention, -25 % de tickets support, NPS +18.",
-        tags: [
-          "UX",
-          "Figma"
-        ]
+        title: "ONE4ALL~connect — Espaces par rôle",
+        emoji: "🧭",
+        kind: "Projet personnel IAI",
+        context: "Voyageurs, agences, chauffeurs et administrateurs n'ont ni les mêmes besoins ni les mêmes écrans.",
+        approach: "Un tableau de bord par rôle, recherche de trajets, réservation guidée jusqu’au billet QR code, cartes interactives (Leaflet) et graphiques (Recharts).",
+        results: "Un parcours de réservation complet, de la recherche au billet.",
+        tags: ["UX", "Dashboards", "Cartographie"]
       },
       {
-        title: "MediCare",
-        emoji: "🩺",
-        context: "Téléconsultation complexe, patients perdus.",
-        approach: "Parcours patient simplifié, UI, prototype interactif, a11y.",
-        results: "Onboarding en 3 étapes, satisfaction 4,7/5, adoption +55 %.",
-        tags: [
-          "UI",
-          "Prototype"
-        ]
-      },
-      {
-        title: "Orbit DS",
-        emoji: "🪐",
-        context: "Produit SaaS sans cohérence visuelle entre équipes.",
-        approach: "Design system Figma, tokens, 60+ composants, documentation.",
-        results: "Vélocité design x2, cohérence 100 %, 3 équipes alignées.",
-        tags: [
-          "Design System"
-        ]
-      },
-      {
-        title: "FreshFood",
-        emoji: "🥗",
-        context: "App de livraison, onboarding trop long.",
-        approach: "Refonte UX, micro-interactions, motion design, tests A/B.",
-        results: "Onboarding -60 % de temps, +30 % de complétion.",
-        tags: [
-          "UX",
-          "Motion"
-        ]
-      }
-    ]
-  },
-  maintenance: {
-    intro: "Technicien IT polyvalent, j'assure la maintenance préventive et corrective, la vente et l'installation de logiciels, et le support matériel. Réactif et pédagogue.",
-    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
-    splineHint: "Robot 3D — votre assistant maintenance.",
-    skills: [
-      {
-        name: "Maintenance préventive",
-        level: 87,
-        blurb: "Plan & audits"
-      },
-      {
-        name: "Maintenance corrective",
-        level: 85,
-        blurb: "Diagnostic & réparation"
-      },
-      {
-        name: "Vente de logiciels",
-        level: 80,
-        blurb: "Conseil & licences"
-      },
-      {
-        name: "Installation & déploiement",
-        level: 84,
-        blurb: "Postes & serveurs"
-      },
-      {
-        name: "Support utilisateur",
-        level: 89,
-        blurb: "Hotline & remote"
-      },
-      {
-        name: "Réseaux (LAN/Wi-Fi)",
-        level: 78,
-        blurb: "Câblage & config"
-      },
-      {
-        name: "Windows / Linux",
-        level: 82,
-        blurb: "Postes & serveurs"
-      },
-      {
-        name: "Sauvegarde & sécurité",
-        level: 76,
-        blurb: "Backup & antivirus"
-      }
-    ],
-    services: [
-      {
-        title: "Maintenance préventive",
-        desc: "Contrats, audits, mises à jour planifiées."
-      },
-      {
-        title: "Dépannage",
-        desc: "Intervention sur site ou à distance."
-      },
-      {
-        title: "Vente de logiciels",
-        desc: "Conseil, licences, installation."
-      },
-      {
-        title: "Sécurité & backup",
-        desc: "Antivirus, sauvegardes, restauration."
-      }
-    ],
-    projects: [
-      {
-        title: "Clinique Nord",
-        emoji: "🏥",
-        context: "25 postes vieillissants, pannes fréquentes, données non sauvegardées.",
-        approach: "Audit, plan de maintenance, serveur de backups, déploiement antivirus.",
-        results: "Pannes -80 %, 0 perte de données, SLA respecté sur 12 mois.",
-        tags: [
-          "Maintenance",
-          "Backup"
-        ]
-      },
-      {
-        title: "École Tech",
-        emoji: "🏫",
-        context: "40 postes à déployer, réseau Wi-Fi instable.",
-        approach: "Déploiement image, réseau Wi-Fi mesh, configuration centralisée.",
-        results: "40 postes en 3 jours, Wi-Fi couverture 100 %, 0 ticket critique.",
-        tags: [
-          "Réseau",
-          "Déploiement"
-        ]
-      },
-      {
-        title: "Boutique SaaS",
-        emoji: "📦",
-        context: "Revente de licences sans support structuré.",
-        approach: "Catalogue, onboarding clients, hotline, suivi des incidents.",
-        results: "100+ clients accompagnés, satisfaction 4,8/5, churn -15 %.",
-        tags: [
-          "Vente",
-          "Support"
-        ]
-      },
-      {
-        title: "Plan de prévention",
-        emoji: "🛡",
-        context: "PME sans visibilité sur ses risques IT.",
-        approach: "Audit complet, cartographie, planning annuel, KPIs.",
-        results: "Risque critique -60 %, 0 incident majeur sur 1 an.",
-        tags: [
-          "Audit",
-          "Préventive"
-        ]
-      }
-    ]
-  },
-  cloud: {
-    intro: "Certifié Google Cloud, j'aide les PME à migrer et optimiser leurs infrastructures : Compute, Storage, IAM, déploiements serverless et observabilité de base.",
-    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
-    splineHint: "Scène 3D — nuages & data.",
-    skills: [
-      {
-        name: "Google Cloud (GCP)",
-        level: 83,
-        blurb: "Certifié"
-      },
-      {
-        name: "Compute Engine",
-        level: 80,
-        blurb: "VMs & scaling"
-      },
-      {
-        name: "Cloud Run",
-        level: 84,
-        blurb: "Serverless containers"
-      },
-      {
-        name: "Cloud Storage / BigQuery",
-        level: 76,
-        blurb: "Data & analytics"
-      },
-      {
-        name: "IAM & sécurité",
-        level: 82,
-        blurb: "Least privilege"
-      },
-      {
-        name: "Cloud Functions",
-        level: 78,
-        blurb: "Événements serverless"
-      },
-      {
-        name: "Networking (VPC)",
-        level: 74,
-        blurb: "Firewalls & routes"
-      },
-      {
-        name: "CI/CD Cloud Build",
-        level: 77,
-        blurb: "Automatisation"
-      }
-    ],
-    services: [
-      {
-        title: "Migration",
-        desc: "De on-prem vers GCP, sans coupure."
-      },
-      {
-        title: "Serverless",
-        desc: "Cloud Run + Functions, coût à l'usage."
-      },
-      {
-        title: "Sécurité IAM",
-        desc: "Audit des droits, least privilege."
-      },
-      {
-        title: "Observabilité",
-        desc: "Logging, monitoring, alerting de base."
-      }
-    ],
-    projects: [
-      {
-        title: "API Scale",
-        emoji: "⚡",
-        context: "API monolithique qui ne tenait pas la charge lors des pics.",
-        approach: "Refonte en microservices, Cloud Run, autoscale, CI/CD Cloud Build.",
-        results: "Autoscale 0→1000 req/s, coût -45 %, 0 downtime en 6 mois.",
-        tags: [
-          "Cloud Run",
-          "Node"
-        ]
-      },
-      {
-        title: "Data Lake",
+        title: "AZ PULSE — Cockpit de pilotage",
         emoji: "📊",
-        context: "Données dispersées, analyses manuelles chronophages.",
-        approach: "Pipeline Storage → BigQuery, dashboards Looker Studio.",
-        results: "Reporting en temps réel, -80 % de temps d'analyse.",
-        tags: [
-          "BigQuery",
-          "Storage"
-        ]
+        kind: "Stage AZ Corporation · L3",
+        context: "Direction, collaborateurs, formateurs et apprenants doivent trouver leurs informations clés en un coup d’œil.",
+        approach: "Maquettes réalisées avec Google Stitch puis intégrées en React, avec un audit écran par écran entre maquette et rendu final.",
+        results: "Des tableaux de bord adaptés à chaque rôle, alignés sur les maquettes validées.",
+        tags: ["Google Stitch", "React", "Dashboards"]
       },
       {
-        title: "Secure IAM",
-        emoji: "🔐",
-        context: "Droits excessifs, risques de sécurité sur GCP.",
-        approach: "Audit IAM, refonte des rôles, least privilege, audits automatisés.",
-        results: "Droits excessifs -60 %, 0 incident sécurité sur 1 an.",
-        tags: [
-          "IAM",
-          "Sécurité"
-        ]
+        title: "Sites La MEJ & EcoAir",
+        emoji: "📱",
+        kind: "Client",
+        context: "Des visiteurs qui consultent surtout sur mobile, parfois en anglais.",
+        approach: "Navigation simple, mise en page responsive, sélecteur de langue (EcoAir) et photothèque en fenêtre modale (La MEJ).",
+        results: "Deux sites en ligne, agréables sur mobile comme sur ordinateur.",
+        tags: ["Responsive", "i18n"],
+        links: { demo: "https://lamej-cm.org" }
       },
       {
-        title: "Zero-Downtime",
-        emoji: "☁",
-        context: "Migration VM on-prem vers GCP sans interruption de service.",
-        approach: "Stratégie blue-green, replication, tests de bascule, rollback.",
-        results: "Migration 0 downtime, perf +30 %, coûts -20 %.",
-        tags: [
-          "Compute",
-          "Migration"
-        ]
+        title: "Ce portfolio",
+        emoji: "✨",
+        kind: "Projet personnel",
+        context: "Un recruteur doit comprendre un profil en moins d’une minute.",
+        approach: "Navigation par profils, couleur propre à chaque domaine, assistant conversationnel, version FR / EN et respect du mode « animations réduites ».",
+        results: "Un parcours de découverte adapté à chaque visiteur.",
+        tags: ["UX", "Motion", "Accessibilité"]
+      }
+    ]
+  },
+  devops: {
+    intro: "Je rends mes applications reproductibles et prêtes pour la production : conteneurisation Docker, bases de données, reverse proxy, gestion des secrets et mise en ligne.",
+    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
+    splineHint: "Scène 3D — du code au serveur.",
+    tools: ["Docker Desktop", "GitHub Actions", "Vercel", "Netlify", "Supabase", "Cloudflare"],
+    skills: [
+      {
+        name: "Docker & Docker Compose",
+        level: 75,
+        blurb: "Environnements multi-services"
+      },
+      {
+        name: "Git & GitHub",
+        level: 85,
+        blurb: "Branches, revues, collaboration"
+      },
+      {
+        name: "PostgreSQL / MariaDB",
+        level: 75,
+        blurb: "Modélisation & migrations"
+      },
+      {
+        name: "Linux & ligne de commande",
+        level: 70,
+        blurb: "Shell, scripts, services"
+      },
+      {
+        name: "Nginx / Caddy",
+        level: 60,
+        blurb: "Reverse proxy & HTTPS"
+      },
+      {
+        name: "Vercel / Netlify",
+        level: 80,
+        blurb: "Déploiement de sites"
+      },
+      {
+        name: "Supabase",
+        level: 70,
+        blurb: "Edge Functions, migrations"
+      },
+      {
+        name: "Sécurité applicative",
+        level: 70,
+        blurb: "Secrets, CORS, rate limiting"
+      }
+    ],
+    services: [
+      {
+        title: "Conteneurisation",
+        desc: "Environnement Docker Compose reproductible pour toute une équipe."
+      },
+      {
+        title: "Mise en ligne",
+        desc: "Déploiement, nom de domaine et HTTPS."
+      },
+      {
+        title: "Bases de données",
+        desc: "Schéma, migrations et sauvegardes PostgreSQL / MariaDB."
+      },
+      {
+        title: "Sécurisation",
+        desc: "Gestion des secrets, CORS et limitation de débit."
+      }
+    ],
+    projects: [
+      {
+        title: "ONE4ALL~connect — Infrastructure",
+        emoji: "🐳",
+        kind: "Projet personnel IAI",
+        context: "Une plateforme de transport composée de nombreux services : API Symfony, base géospatiale, temps réel, cache.",
+        approach: "Docker Compose : PostgreSQL + PostGIS, Redis, hub Mercure, PHP-FPM 8.3, reverse proxy Nginx + Caddy.",
+        results: "Environnement complet lancé avec une seule commande, identique sur chaque poste.",
+        tags: ["Docker", "PostgreSQL", "Caddy"]
+      },
+      {
+        title: "AZ PULSE — Architecture de services",
+        emoji: "🧩",
+        kind: "Stage AZ Corporation · L3",
+        context: "Système d'information interne d'AZ Corporation réunissant plusieurs modules et un service IA séparé.",
+        approach: "Conteneurs pour PostgreSQL, Redis, Mercure, n8n et le service IA FastAPI, avec une configuration de production distincte et un guide de déploiement.",
+        results: "Services indépendants et documentés, prêts pour un déploiement sur serveur.",
+        tags: ["Docker", "FastAPI", "n8n"]
+      },
+      {
+        title: "Ce portfolio",
+        emoji: "🚀",
+        kind: "Projet personnel",
+        context: "Un site personnel avec un assistant IA qui ne doit jamais exposer de clé secrète.",
+        approach: "Front sur Vercel, assistant sur Supabase Edge Functions, migrations SQL, secrets côté serveur, CORS et limitation de débit.",
+        results: "Clés API protégées et assistant protégé contre les abus.",
+        tags: ["Vercel", "Supabase", "Sécurité"]
+      },
+      {
+        title: "Sites La MEJ & EcoAir",
+        emoji: "🌍",
+        kind: "Client",
+        context: "Deux organisations camerounaises sans présence web.",
+        approach: "Build de production Vite, mise en ligne et configuration des noms de domaine.",
+        results: "Deux sites en ligne : lamej-cm.org et ecoair-cm.org.",
+        tags: ["Vite", "Déploiement", "DNS"],
+        links: { demo: "https://ecoair-cm.org" }
       }
     ]
   },
   ai: {
-    intro: "Spécialiste de l'intégration de l'intelligence artificielle et de l'automatisation de processus. Je conçois des workflows intelligents et connectés pour booster votre productivité et libérer du temps.",
+    intro: "J'intègre l'intelligence artificielle dans des applications réelles : assistants conversationnels, agents spécialisés et automatisations n8n, toujours encadrés par les règles métier.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Scène 3D interactive — explorez l'automatisation.",
+    tools: ["n8n", "Claude", "ChatGPT", "Gemini", "Google AI Studio", "GitHub Copilot", "Make", "Zapier"],
     skills: [
       {
-        name: "Intégration IA (OpenAI, Anthropic)",
-        level: 88,
-        blurb: "APIs, RAG & Agents"
-      },
-      {
-        name: "n8n / Make / Zapier",
-        level: 90,
-        blurb: "Workflows complexes & APIs"
-      },
-      {
-        name: "Opal & Web Scraping",
-        level: 82,
-        blurb: "Extraction & automatisation locale"
-      },
-      {
-        name: "LangChain / Flowise",
-        level: 75,
-        blurb: "Développement d'agents autonomes"
-      },
-      {
-        name: "Python / Scripting",
+        name: "n8n",
         level: 80,
-        blurb: "Automatisation & manipulation de données"
+        blurb: "Workflows & webhooks"
       },
       {
-        name: "APIs REST & Webhooks",
-        level: 86,
-        blurb: "Intégration d'applications"
-      },
-      {
-        name: "Bases de données vectorielles",
+        name: "Intégration de LLM",
         level: 78,
-        blurb: "Mémoire pour IAs (PGVector)"
+        blurb: "Gemini, OpenAI"
+      },
+      {
+        name: "Prompt engineering",
+        level: 80,
+        blurb: "Consignes & sorties JSON"
+      },
+      {
+        name: "Python / FastAPI",
+        level: 70,
+        blurb: "Services IA"
+      },
+      {
+        name: "Agents spécialisés",
+        level: 70,
+        blurb: "Analyse, documents, projets"
+      },
+      {
+        name: "APIs REST & webhooks",
+        level: 85,
+        blurb: "Interconnexion"
+      },
+      {
+        name: "Streaming",
+        level: 70,
+        blurb: "Réponses progressives (SSE)"
       }
     ],
     services: [
       {
-        title: "Workflows IA & n8n",
-        desc: "Automatisation de vos tâches répétitives avec n8n, Make ou scripts."
+        title: "Workflows n8n",
+        desc: "Automatisation de tâches répétitives : alertes, synchronisation, relances."
       },
       {
-        title: "Intégration de LLMs",
-        desc: "Développement d'assistants intelligents connectés à vos bases de connaissances."
+        title: "Assistants IA",
+        desc: "Assistants connectés à vos données et à vos règles métier."
       },
       {
-        title: "Automatisation métier",
-        desc: "Synchronisation de données, alertes automatiques et gestion de leads."
+        title: "Intégration dans vos apps",
+        desc: "Ajout de fonctions IA dans une application web existante."
       },
       {
-        title: "Audit & Conseil IA",
-        desc: "Analyse de vos processus pour identifier les opportunités d'automatisation."
+        title: "Conseil",
+        desc: "Repérer les tâches qui gagneraient à être automatisées."
       }
     ],
     projects: [
       {
-        title: "Support Client RAG",
+        title: "AZ PULSE — AI Workspace",
+        emoji: "🧠",
+        kind: "Stage AZ Corporation · L3",
+        context: "Les responsables veulent des synthèses et des alertes sans fouiller chaque module.",
+        approach: "Service Python FastAPI avec 5 agents spécialisés (conversation, analyse, documents, projets, stratégie), appelé par l'API Symfony dans la limite des droits de l'utilisateur.",
+        results: "Chaîne Symfony → FastAPI fonctionnelle ; interface IA en cours de finalisation.",
+        tags: ["FastAPI", "Python", "Agents"]
+      },
+      {
+        title: "ONE4ALL~connect — Agents n8n",
+        emoji: "🚌",
+        kind: "Projet personnel IAI",
+        context: "Un service de transport doit répondre aux voyageurs, anticiper les retards et recommander des trajets.",
+        approach: "Agents n8n branchés sur le back-end Symfony : chatbot, prédiction de retards, recommandations, avec des règles de repli si l'IA est indisponible.",
+        results: "13 services analysés et documentés pour l'intégration IA, avec un plan de branchement priorisé.",
+        tags: ["n8n", "Symfony", "LLM"]
+      },
+      {
+        title: "AZ ORIENTA — Conseiller d'orientation IA",
+        emoji: "🧭",
+        kind: "Stage AZ Corporation · DTS",
+        context: "Après le quiz, l'élève a besoin d'explications personnalisées sur les parcours proposés.",
+        approach: "Chat n8n alimenté par les réponses au quiz, données transmises de façon sécurisée (JWT) et historique des conversations.",
+        results: "Un accompagnement personnalisé, disponible à tout moment.",
+        tags: ["n8n", "Chat IA", "JWT"]
+      },
+      {
+        title: "Hermes — l'assistant de ce portfolio",
         emoji: "🤖",
-        context: "Support client submergé de demandes répétitives, temps de réponse élevé.",
-        approach: "Workflow n8n connecté à l'API OpenAI (GPT-4o) avec recherche sémantique FAQ.",
-        results: "-65 % de tickets nécessitant une action humaine, réponse instantanée 24/7.",
-        tags: [
-          "n8n",
-          "OpenAI",
-          "RAG"
-        ]
-      },
-      {
-        title: "Générateur de Contenu",
-        emoji: "✍",
-        context: "Besoin de publier quotidiennement sur plusieurs plateformes sans y passer des heures.",
-        approach: "Création d'un agent IA autonome avec n8n et Opal pour veiller sur le web, synthétiser et planifier.",
-        results: "Présence en ligne doublée, gain de 10h de travail rédactionnel par semaine.",
-        tags: [
-          "Opal",
-          "n8n",
-          "OpenAI"
-        ]
-      },
-      {
-        title: "CRM Automation",
-        emoji: "⚙",
-        context: "Saisie manuelle des factures et clients entre Stripe, Airtable et HubSpot.",
-        approach: "Workflow Make + Webhooks gérant les transactions et les erreurs en temps réel.",
-        results: "0 erreur de saisie, traitement instantané, gain de 5h administratives par semaine.",
-        tags: [
-          "Make",
-          "HubSpot"
-        ]
-      },
-      {
-        title: "Scraper de Leads",
-        emoji: "⚡",
-        context: "Prospection commerciale fastidieuse à partir de listes de sites web.",
-        approach: "Script Python + scraper Opal avec enrichissement automatique via Claude API.",
-        results: "Base de données de 500 leads qualifiés par jour avec emails vérifiés.",
-        tags: [
-          "Opal",
-          "Python",
-          "Claude API"
-        ]
+        kind: "Projet personnel",
+        context: "Les recruteurs ont peu de temps pour explorer un portfolio.",
+        approach: "Gemini via une Supabase Edge Function : réponses en streaming, sorties JSON structurées, actions de navigation confirmées par le visiteur, limitation de débit et historique en base.",
+        results: "Un assistant qui présente mon profil et guide le visiteur à toute heure.",
+        tags: ["Gemini", "Supabase", "Streaming"]
       }
     ]
-  }
+  },
 };
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    quote: "Keyssel a transformé notre boutique en ligne. Réactif, créatif et professionnel du début à la fin.",
-    author: "Awa Diop",
-    role: "Gérante, Maison Baobab",
-    avatar: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "Un profil rare : à la fois créatif et rigoureux sur la technique. Notre app n'a jamais été aussi stable.",
-    author: "Mamadou Sow",
-    role: "CTO, Nova Shop",
-    avatar: "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "Le design system livré a divisé par deux notre temps de production. Bluffant.",
-    author: "Sarah Lopez",
-    role: "Product Manager, Orbit",
-    avatar: "https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "Maintenance impeccable, interventions rapides, zéro panne depuis 12 mois. Je recommande sans hésiter.",
-    author: "Dr. Cheikh Fall",
-    role: "Directeur, Clinique Nord",
-    avatar: "https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=200"
-  }
-];
+export const TESTIMONIALS: Testimonial[] = [];
 
 export const CERTIFICATIONS: Certification[] = [
   {
-    title: "Google Cloud Associate Engineer",
+    title: "Diplôme d'Ingénieur des Travaux Informatiques — Génie Logiciel (attestation)",
+    org: "IAI Cameroun",
+    year: "2026",
+    emoji: "🎓",
+    status: "obtained"
+  },
+  {
+    title: "Licence en Informatique (attestation)",
+    org: "IAI Cameroun",
+    year: "2026",
+    emoji: "🎓",
+    status: "obtained"
+  },
+  {
+    title: "DTS — Génie Logiciel",
+    org: "IAI Cameroun",
+    year: "2025",
+    emoji: "📜",
+    status: "obtained"
+  },
+  {
+    title: "Google Cloud — Associate Cloud Engineer",
     org: "Google Cloud",
-    year: "2024",
-    emoji: "☁"
+    year: "",
+    emoji: "☁",
+    status: "in_progress"
   },
   {
-    title: "Licence en Informatique",
-    org: "Université Numérique",
-    year: "2022",
-    emoji: "🎓"
+    title: "Google UX Design — Certificat professionnel",
+    org: "Google · Coursera",
+    year: "",
+    emoji: "✦",
+    status: "in_progress"
   },
   {
-    title: "Certification UX Design",
-    org: "Google Career Certificates",
-    year: "2023",
-    emoji: "✦"
-  },
-  {
-    title: "Formation React Avancée",
-    org: "Meta",
-    year: "2023",
-    emoji: "⚛"
+    title: "Meta Front-End Developer (React avancé)",
+    org: "Meta · Coursera",
+    year: "",
+    emoji: "⚛",
+    status: "in_progress"
   }
 ];
 
@@ -992,27 +847,72 @@ export const SOFT_SKILLS: SoftSkill[] = [
 
 export const TIMELINE: TimelineItem[] = [
   {
-    year: "2024",
-    title: "Cloud Engineer",
-    org: "Freelance",
-    desc: "Migration et optimisation d'infrastructures GCP pour PME."
+    year: "2025 – 2026",
+    title: "Stagiaire développeur full-stack",
+    org: "AZ Corporation",
+    desc: "Conception et développement d'AZ PULSE, système d'information interne. Attestation de diplôme d'Ingénieur des Travaux Informatiques et de Licence en informatique."
   },
   {
-    year: "2023",
-    title: "Designer UX / Développeur",
-    org: "Studio Ndaax",
-    desc: "Branding, UI/UX et développement front pour des marques locales."
+    year: "2025 – aujourd’hui",
+    title: "Designer graphique freelance",
+    org: "Freelance",
+    desc: "Logos, chartes graphiques et visuels professionnels."
+  },
+  {
+    year: "2024 – 2025",
+    title: "Stagiaire développeur web",
+    org: "AZ Corporation",
+    desc: "Développement d'AZ ORIENTA AI, plateforme d'orientation. Obtention du DTS Génie Logiciel."
+  },
+  {
+    year: "2024 – aujourd’hui",
+    title: "Développeur web freelance",
+    org: "Freelance",
+    desc: "Sites sur mesure et solutions web pour La MEJ et EcoAir."
+  },
+  {
+    year: "2023 – 2026",
+    title: "Cycle Génie Logiciel",
+    org: "IAI Cameroun",
+    desc: "Formation d’ingénieur des travaux informatiques après un bac scientifique (2023) ; projet personnel ONE4ALL~connect mûri sur 3 ans."
   },
   {
     year: "2022",
-    title: "Designer Graphique",
-    org: "Freelance",
-    desc: "Identités visuelles et déclinaisons print pour entrepreneurs."
+    title: "Stage de vacances — maintenance informatique",
+    org: "AZ Corporation",
+    desc: "Première expérience en entreprise : diagnostic et entretien de postes."
+  }
+];
+
+export const TOOLBOX: ToolGroup[] = [
+  {
+    title: "Développement",
+    tools: ["VS Code", "Git", "GitHub", "Postman", "Docker Desktop", "Terminal (PowerShell / Bash)"]
   },
   {
-    year: "2021",
-    title: "Technicien IT",
-    org: "Clinique Nord",
-    desc: "Maintenance préventive, déploiement et support utilisateur."
+    title: "Design & création",
+    tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign", "Adobe Premiere Pro", "Canva"]
+  },
+  {
+    title: "Bureautique",
+    tools: ["Microsoft Word", "Microsoft Excel", "Microsoft PowerPoint", "Outlook", "Google Workspace"]
+  },
+  {
+    title: "IA & productivité",
+    tools: ["Claude", "ChatGPT", "Gemini", "GitHub Copilot", "NotebookLM", "Perplexity"]
+  },
+  {
+    title: "Gestion de projet",
+    tools: ["Jira", "Trello", "Notion", "GitHub Projects", "Slack", "Microsoft Teams"]
   }
+];
+
+/** Projects highlighted on the home page, referenced by domain and position in that domain's list. */
+export const FEATURED_PROJECTS: { domain: DomainId; index: number }[] = [
+  { domain: "dev", index: 0 },
+  { domain: "dev", index: 1 },
+  { domain: "dev", index: 2 },
+  { domain: "dev", index: 3 },
+  { domain: "dev", index: 4 },
+  { domain: "ai", index: 3 }
 ];

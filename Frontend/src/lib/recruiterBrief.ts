@@ -6,7 +6,7 @@ export async function createRecruiterBriefPdf(lang: 'fr' | 'en'): Promise<string
   const { jsPDF } = await import('jspdf');
   const data = lang === 'fr' ? frData : enData;
   const profile = data.PROFILE;
-  const focusDomains = ['dev', 'cloud', 'uiux'] as const;
+  const focusDomains = ['dev', 'ai', 'devops'] as const;
   const domainNames = new Map(data.DOMAINS_META.map((domain) => [domain.id, domain.label]));
   const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   const pageWidth = pdf.internal.pageSize.getWidth();

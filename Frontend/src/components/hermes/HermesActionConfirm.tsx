@@ -20,8 +20,7 @@ const DOMAIN_LABELS: Record<string, { fr: string; en: string }> = {
   dev: { fr: 'Développement Web', en: 'Web Development' },
   design: { fr: 'Design Graphique', en: 'Graphic Design' },
   uiux: { fr: 'UI/UX Design', en: 'UI/UX Design' },
-  maintenance: { fr: 'Maintenance IT', en: 'IT Maintenance' },
-  cloud: { fr: 'Cloud', en: 'Cloud' },
+  devops: { fr: 'DevOps & Déploiement', en: 'DevOps & Deployment' },
   ai: { fr: 'IA & Automatisation', en: 'AI & Automation' },
 };
 

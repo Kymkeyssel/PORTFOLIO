@@ -6,14 +6,13 @@ import {
   Code2,
   Palette,
   PenTool,
-  Wrench,
-  Cloud,
+  Server,
   Cpu,
   type LucideIcon,
 } from 'lucide-react';
 
 export type TabId = 'home' | 'about' | 'profiles' | 'contact';
-export type DomainId = 'dev' | 'design' | 'uiux' | 'maintenance' | 'cloud' | 'ai';
+export type DomainId = 'dev' | 'design' | 'uiux' | 'devops' | 'ai';
 
 export interface Tab {
   id: TabId;
@@ -50,6 +49,9 @@ export interface Service {
 export interface ProjectCase {
   title: string;
   emoji: string;
+  /** Where the project comes from, e.g. internship, client, personal project. */
+  kind?: string;
+  status?: 'in_progress';
   context: string;
   approach: string;
   results: string;
@@ -64,6 +66,7 @@ export interface DomainData {
   intro: string;
   splineUrl: string;
   splineHint: string;
+  tools: string[];
   skills: Skill[];
   services: Service[];
   projects: ProjectCase[];
@@ -80,9 +83,14 @@ export interface Profile {
   location: string;
   bio: string;
   resume: string;
+  /** Leave a URL empty to hide that platform's icon on the site. */
   links: {
     github: string;
     linkedin: string;
+    upwork: string;
+    fiverr: string;
+    behance: string;
+    dribbble: string;
   };
   cvUrl: string;
 }
@@ -97,8 +105,15 @@ export interface Testimonial {
 export interface Certification {
   title: string;
   org: string;
+  /** Year obtained; empty while the certification is in progress. */
   year: string;
   emoji: string;
+  status: 'obtained' | 'in_progress';
+}
+
+export interface ToolGroup {
+  title: string;
+  tools: string[];
 }
 
 export interface SoftSkill {
@@ -144,7 +159,7 @@ export const TABS: Tab[] = [
 export const DOMAINS_META: DomainMeta[] = [
   {
     id: "dev",
-    label: "Web Development",
+    label: "Full-Stack Web Development",
     short: "Dev",
     icon: Code2,
     accent: "from-emerald-400 via-teal-400 to-cyan-400",
@@ -182,30 +197,17 @@ export const DOMAINS_META: DomainMeta[] = [
     heroTitle2: "EXPERIENCE"
   },
   {
-    id: "maintenance",
-    label: "IT Maintenance",
-    short: "IT",
-    icon: Wrench,
-    accent: "from-amber-400 via-orange-400 to-red-400",
-    glow: "rgba(251,191,36,0.45)",
-    chip: "#fbbf24",
-    tagline: "Your tools, always operational",
-    portraitPos: "float-br",
-    heroTitle1: "IT & REPAIR",
-    heroTitle2: "SERVICES"
-  },
-  {
-    id: "cloud",
-    label: "Cloud",
-    short: "Cloud",
-    icon: Cloud,
+    id: "devops",
+    label: "DevOps & Deployment",
+    short: "DevOps",
+    icon: Server,
     accent: "from-sky-400 via-blue-400 to-indigo-400",
     glow: "rgba(56,189,248,0.45)",
     chip: "#38bdf8",
-    tagline: "Google Cloud Certified",
+    tagline: "From local code to production",
     portraitPos: "center",
-    heroTitle1: "CLOUD",
-    heroTitle2: "ENGINEERING"
+    heroTitle1: "DEVOPS &",
+    heroTitle2: "DEPLOYMENT"
   },
   {
     id: "ai",
@@ -226,740 +228,593 @@ export const PROFILE: Profile = {
   name: "Keyssel YMELE",
   firstName: "Keyssel",
   lastName: "YMELE",
-  role: "IT Engineer in the field of Software Engineering",
+  role: "Software Engineering Graduate (IAI Cameroon) · Full-Stack Web Developer",
   portrait: "/keyssel.png",
-  email: "hello@keysselymele.studio",
+  email: "kym-keyssel19@outlook.com",
   phone: "+237 683106556",
-  location: "Yaoundé, Cameroon · Available for remote work",
-  bio: "I design and build complete digital products — from logo to cloud deployment. Versatile, curious, and detail-obsessed.",
-  resume: "A hybrid path between visual creation and engineering. I transform ideas into real, high-performance, and useful products.",
+  location: "Yaounde, Cameroon · Available for remote work",
+  bio: "Software engineering graduate from IAI Cameroon, I design and build complete web applications: Symfony APIs, React interfaces, databases, AI integrations and deployment. Curious, rigorous and driven by useful projects.",
+  resume: "Three stints at AZ Corporation, a personal project matured over three years and two live client websites: I turn real needs into products that work.",
   links: {
-    github: "https://github.com/keyssel-ymele",
-    linkedin: "https://www.linkedin.com/in/keyssel-ymele",
+    github: "https://github.com/Kymkeyssel",
+    linkedin: "",
+    upwork: "",
+    fiverr: "",
+    behance: "",
+    dribbble: "",
   },
   cvUrl: "/YMELE-KITIO-Keyssel-CV.pdf"
 };
 
 export const DOMAINS: Record<DomainId, DomainData> = {
   dev: {
-    intro: "Freelance junior web developer, I transform mockups into fast, accessible, and maintainable applications. Modern stack, clean code, real deliverables.",
+    intro: "Full-stack web developer, I build complete applications: REST APIs with Symfony, React interfaces, relational databases, authentication and role management.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Interactive 3D scene — drag to explore.",
+    tools: ["VS Code", "Git & GitHub", "Postman", "Composer", "npm", "Symfony CLI", "Chrome DevTools", "phpMyAdmin / pgAdmin"],
     skills: [
       {
         name: "HTML5 / CSS3 / Tailwind",
-        level: 92,
-        blurb: "Semantic & responsive"
-      },
-      {
-        name: "JavaScript (ES2023)",
-        level: 88,
-        blurb: "Vanilla & modules"
-      },
-      {
-        name: "TypeScript",
-        level: 82,
-        blurb: "Strict typing"
+        level: 90,
+        blurb: "Responsive & accessible"
       },
       {
         name: "React + Vite",
-        level: 86,
-        blurb: "Hooks, suspense"
+        level: 85,
+        blurb: "Components, hooks, routing"
       },
       {
-        name: "Node.js / Express",
-        level: 75,
-        blurb: "REST APIs"
-      },
-      {
-        name: "Supabase / PostgreSQL",
-        level: 78,
-        blurb: "Auth, RLS, edge functions"
-      },
-      {
-        name: "Git / GitHub Actions",
+        name: "JavaScript / TypeScript",
         level: 80,
-        blurb: "Basic CI/CD"
+        blurb: "ES2023, typing"
       },
       {
-        name: "Vercel / Netlify",
-        level: 84,
-        blurb: "Continuous deployment"
+        name: "Symfony / PHP 8",
+        level: 80,
+        blurb: "REST APIs, Doctrine ORM"
+      },
+      {
+        name: "PostgreSQL / MariaDB",
+        level: 75,
+        blurb: "Modeling, PostGIS"
+      },
+      {
+        name: "Authentication & roles",
+        level: 78,
+        blurb: "JWT, RBAC"
+      },
+      {
+        name: "Git / GitHub",
+        level: 85,
+        blurb: "Versioning & collaboration"
+      },
+      {
+        name: "Testing (PHPUnit, Vitest)",
+        level: 60,
+        blurb: "Code quality"
       }
     ],
     services: [
       {
-        title: "Showcase Websites",
-        desc: "High-performance landing pages, basic SEO."
+        title: "Showcase websites",
+        desc: "Fast, responsive, multilingual websites, live on your own domain."
       },
       {
-        title: "Web Apps",
-        desc: "Dashboards & internal tools with auth."
+        title: "Web applications",
+        desc: "Business platforms with accounts, roles and dashboards."
       },
       {
-        title: "E-commerce",
-        desc: "Stripe stores + inventory management."
+        title: "APIs & back end",
+        desc: "Secure, documented Symfony REST APIs."
       },
       {
         title: "Redesign",
-        desc: "Migration to React/Vite, performance audit."
+        desc: "Modernizing an existing website with React + Tailwind."
       }
     ],
     projects: [
       {
-        title: "Nova Shop",
-        emoji: "🛒",
-        context: "Local online store with unstable cart and no integrated payment.",
-        approach: "React + Supabase + Stripe, real-time state, Playwright e2e tests.",
-        results: "+40% conversion rate, 0-bug cart, deployed in 3 weeks.",
-        tags: [
-          "React",
-          "Supabase",
-          "Stripe"
-        ]
+        title: "ONE4ALL~connect",
+        emoji: "🚌",
+        kind: "IAI personal project",
+        context: "In Cameroon, intercity transport is still booked at the counter, with no mobile payment and no trip tracking.",
+        approach: "Bus + carpooling platform: Symfony 6.4 API, React 19, PostgreSQL / PostGIS, booking with QR-code tickets, Mobile Money payments (MTN MoMo, Orange Money), real-time tracking (Mercure) and one space per role: traveler, agency, driver, administrator.",
+        results: "MVP delivered end to end over 3 years: analysis, UML design, development and documentation.",
+        tags: ["Symfony", "React", "PostgreSQL", "Mobile Money"]
       },
       {
-        title: "TaskFlow",
-        emoji: "✓",
-        context: "Dispersed team, task tracking on Excel, data loss.",
-        approach: "React + Node + WebSocket app, real-time sync, user roles.",
-        results: "6 teams onboarded, -70% lost tasks, 99.5% uptime.",
-        tags: [
-          "React",
-          "Node",
-          "WebSocket"
-        ]
+        title: "AZ PULSE",
+        emoji: "🏢",
+        kind: "Internship · AZ Corporation",
+        context: "At AZ Corporation, leads, projects, training, documents and IT equipment were tracked in separate tools, making it hard to see the whole picture.",
+        approach: "Modular internal information system: CRM, Workspace (projects and tasks), Training, Knowledge Hub, IT Infrastructure (GLPI integration) and role-based dashboards. Symfony 7.4, React 19, Tailwind 4, PostgreSQL, RBAC access control.",
+        results: "MVP in progress: access management (request, approval, activation), CRM and multi-role dashboards delivered.",
+        tags: ["Symfony", "React", "PostgreSQL", "RBAC"]
       },
       {
-        title: "Portfolio CMS",
-        emoji: "🎨",
-        context: "Creatives with no simple solution to publish their work.",
-        approach: "Vite + Supabase, visual drag & drop editor, RLS per user.",
-        results: "15 active creatives, live in 10 min per portfolio.",
-        tags: [
-          "Vite",
-          "Supabase"
-        ]
+        title: "AZ ORIENTA AI",
+        emoji: "🧭",
+        kind: "Internship · AZ Corporation",
+        context: "AZ Corporation's learners and their parents lacked a tool to choose the right study path.",
+        approach: "Guidance quizzes for students and parents, PDF export of results, appointment booking, messaging and an AI assistant (n8n). Symfony 7.3, React, Tailwind, MariaDB, JWT, 4 dashboards.",
+        results: "Final DTS project: personalized study paths generated from quiz answers.",
+        tags: ["Symfony", "React", "MariaDB", "n8n"]
       },
       {
-        title: "DevBlog",
-        emoji: "✍",
-        context: "Slow technical blog, no search, weak SEO.",
-        approach: "React + PostgreSQL, full-text search, RSS feed, MDX.",
-        results: "Load time divided by 3, +60% organic traffic in 2 months.",
-        tags: [
-          "React",
-          "PostgreSQL"
-        ]
+        title: "La MEJ website",
+        emoji: "🤝",
+        kind: "Client",
+        context: "La MEJ, which supports young entrepreneurs, had no website to present its programs.",
+        approach: "React + TypeScript website: about, strategic focus, governance, projects, photo library and contact.",
+        results: "Live website: lamej-cm.org.",
+        tags: ["React", "TypeScript", "Tailwind"],
+        links: { demo: "https://lamej-cm.org" }
+      },
+      {
+        title: "EcoAir website",
+        emoji: "🌿",
+        kind: "Client",
+        context: "EcoAir, a Cameroonian environmental association, wanted to present its programs, publications and partners.",
+        approach: "Multilingual React + Tailwind website (i18next): programs, projects, publications, team, partners and a contact form.",
+        results: "Live website: ecoair-cm.org.",
+        tags: ["React", "i18n", "Tailwind"],
+        links: { demo: "https://ecoair-cm.org" }
       }
     ]
   },
   design: {
-    intro: "Graphic designer, I bring brands to life: visual identity, logo, brand guidelines, print & digital materials. Creative, rigorous, typography-sensitive.",
+    intro: "Freelance graphic designer since 2025, I create consistent visual identities: logo, palette, typography, and print and digital assets.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "3D mascot — click to interact.",
+    tools: ["Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign", "Adobe Firefly", "Canva", "Figma"],
     skills: [
       {
-        name: "Visual Identity",
-        level: 90,
-        blurb: "Logo + complete guidelines"
+        name: "Visual identity",
+        level: 75,
+        blurb: "Logo + guidelines"
       },
       {
-        name: "Branding",
-        level: 88,
-        blurb: "Brand platform"
-      },
-      {
-        name: "Logo Design",
-        level: 89,
-        blurb: "Vectorial & declinable"
+        name: "Logo design",
+        level: 75,
+        blurb: "Vector & scalable"
       },
       {
         name: "Typography",
-        level: 84,
+        level: 70,
         blurb: "Pairing & hierarchy"
       },
       {
-        name: "Illustration",
-        level: 80,
-        blurb: "Flat & editorial"
+        name: "Branding",
+        level: 70,
+        blurb: "Brand consistency"
       },
       {
-        name: "Print / Packaging",
-        level: 76,
-        blurb: "Layout & press proof"
+        name: "Print",
+        level: 65,
+        blurb: "Cards, flyers, posters"
       },
       {
         name: "Adobe Illustrator",
-        level: 91,
-        blurb: "Logo & vectors"
+        level: 75,
+        blurb: "Logos & vectors"
       },
       {
-        name: "Photoshop / InDesign",
+        name: "Adobe Photoshop",
+        level: 75,
+        blurb: "Retouching & visuals"
+      },
+      {
+        name: "Canva",
         level: 85,
-        blurb: "Retouching & print"
+        blurb: "Social media visuals"
       }
     ],
     services: [
       {
-        title: "Brand Guidelines",
-        desc: "Logo, colors, typography, usage rules."
+        title: "Logo & brand guidelines",
+        desc: "Logo, colors, typography and usage rules."
       },
       {
-        title: "Full Branding",
-        desc: "Naming, platform, brand universe."
+        title: "Print materials",
+        desc: "Business cards, flyers, posters, roll-up banners."
       },
       {
-        title: "Collaterals",
-        desc: "Cards, flyers, social media, packaging."
+        title: "Social media visuals",
+        desc: "Consistent templates for regular posting."
       },
       {
-        title: "Logo Redesign",
-        desc: "Modernization while keeping the DNA."
+        title: "Logo redesign",
+        desc: "Modernizing while keeping the brand's DNA."
       }
     ],
     projects: [
       {
-        title: "Maison Baobab",
-        emoji: "🌳",
-        context: "African fashion brand with no strong identity, outdated logo.",
-        approach: "Research, naming, vector logo, full guidelines, print collaterals.",
-        results: "Identity deployed on 6 channels, +35% Instagram engagement.",
-        tags: [
-          "Branding",
-          "Logo",
-          "Print"
-        ]
+        title: "Visual identity — La MEJ",
+        emoji: "🤝",
+        kind: "Client",
+        status: "in_progress",
+        context: "After its website launch, La MEJ needs a consistent image across all its materials.",
+        approach: "Logo, palette, typography, brand guidelines and assets for social media, documents and print.",
+        results: "In progress.",
+        tags: ["Branding", "Logo", "Guidelines"]
       },
       {
-        title: "Café Lumen",
-        emoji: "☕",
-        context: "Organic coffee roaster with no cohesive packaging.",
-        approach: "Logo, palette, packaging, illustrations, print proof.",
-        results: "3 lines launched, +20% margin, local visibility doubled.",
-        tags: [
-          "Logo",
-          "Packaging"
-        ]
+        title: "Visual identity — EcoAir",
+        emoji: "🌿",
+        kind: "Client",
+        status: "in_progress",
+        context: "An environmental association whose image must reflect its commitment to nature.",
+        approach: "Logo, nature-inspired palette, brand guidelines and awareness-campaign materials.",
+        results: "In progress.",
+        tags: ["Branding", "Logo", "Print"]
       },
       {
-        title: "Festival Teranga",
-        emoji: "🎪",
-        context: "Cultural festival with no strong poster, scattered identity.",
-        approach: "Art direction, poster, event identity, signage.",
-        results: "5,000 visitors, recognized identity, renewed for 2 years.",
-        tags: [
-          "Poster",
-          "Print"
-        ]
-      },
-      {
-        title: "Studio Ndaax",
-        emoji: "✦",
-        context: "Creative agency launching, in need of a name and a brand.",
-        approach: "Naming, brand platform, logo, guidelines, templates.",
-        results: "Launched in 1 month, 4 clients signed in the first quarter.",
-        tags: [
-          "Naming",
-          "Branding"
-        ]
+        title: "Visual identity — construction company",
+        emoji: "🏗",
+        kind: "Client",
+        status: "in_progress",
+        context: "A construction and public works company that wants a solid, professional image.",
+        approach: "Logo, brand guidelines, site signage, business cards and quote / invoice headers.",
+        results: "In progress.",
+        tags: ["Branding", "Signage"]
       }
     ]
   },
   uiux: {
-    intro: "UX/UI designer, I design clear interfaces and fluid user journeys. From user research to interactive prototype, through the design system.",
+    intro: "I design clear interfaces for varied audiences: role-based journeys, readable dashboards, responsive and multilingual websites. I think about the experience before writing code.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
-    splineHint: "3D scene — manipulate the composition.",
+    splineHint: "3D scene — play with the composition.",
+    tools: ["Figma", "FigJam", "Google Stitch", "Miro", "Lighthouse"],
     skills: [
       {
-        name: "Design Thinking",
-        level: 88,
-        blurb: "Research & ideation"
-      },
-      {
         name: "Wireframing",
-        level: 90,
+        level: 75,
         blurb: "Low & high fidelity"
       },
       {
-        name: "Prototyping",
-        level: 86,
-        blurb: "Interactive Figma"
-      },
-      {
-        name: "Design Systems",
-        level: 84,
-        blurb: "Tokens & components"
-      },
-      {
-        name: "Accessibility (a11y)",
+        name: "Role-based journeys",
         level: 80,
-        blurb: "WCAG 2.1"
+        blurb: "One screen per need"
+      },
+      {
+        name: "Dashboards",
+        level: 80,
+        blurb: "Readable data"
+      },
+      {
+        name: "Responsive design",
+        level: 90,
+        blurb: "Mobile first"
+      },
+      {
+        name: "Figma / Google Stitch",
+        level: 70,
+        blurb: "Mockups"
+      },
+      {
+        name: "Design system (Tailwind)",
+        level: 75,
+        blurb: "Visual consistency"
       },
       {
         name: "Micro-interactions",
-        level: 82,
-        blurb: "Motion & feedback"
+        level: 75,
+        blurb: "Framer Motion"
       },
       {
-        name: "Figma",
-        level: 93,
-        blurb: "Auto-layout, variants"
-      },
-      {
-        name: "User Research",
-        level: 78,
-        blurb: "Interviews & tests"
+        name: "Accessibility (WCAG)",
+        level: 65,
+        blurb: "Contrast, keyboard"
       }
     ],
     services: [
       {
-        title: "UX Audit",
-        desc: "Usability diagnostic + recommendations."
+        title: "Mockups",
+        desc: "Wireframes and high-fidelity mockups before development."
       },
       {
-        title: "UI/UX Design",
-        desc: "Wireframes & high-fidelity UI on Figma."
+        title: "User journeys",
+        desc: "Mapping roles, screens and actions."
       },
       {
-        title: "Design System",
-        desc: "Component library & tokens."
+        title: "Dashboards",
+        desc: "Clear, well-structured management interfaces."
       },
       {
-        title: "Prototyping",
-        desc: "Clickable demo for client validation."
+        title: "UX audit",
+        desc: "Review of an existing site with recommendations."
       }
     ],
     projects: [
       {
-        title: "BankApp",
-        emoji: "🏦",
-        context: "Banking app with confusing user flows and high abandonment rate.",
-        approach: "User research, wireframes, Figma prototype, testing.",
-        results: "+40% retention, -25% support tickets, NPS +18.",
-        tags: [
-          "UX",
-          "Figma"
-        ]
+        title: "ONE4ALL~connect — Role-based spaces",
+        emoji: "🧭",
+        kind: "IAI personal project",
+        context: "Travelers, agencies, drivers and administrators don't share the same needs or screens.",
+        approach: "One dashboard per role, trip search, guided booking up to the QR-code ticket, interactive maps (Leaflet) and charts (Recharts).",
+        results: "A complete booking journey, from search to ticket.",
+        tags: ["UX", "Dashboards", "Maps"]
       },
       {
-        title: "MediCare",
-        emoji: "🩺",
-        context: "Complex teleconsultation, patients getting lost.",
-        approach: "Simplified patient journey, UI, interactive prototype, a11y.",
-        results: "Onboarding in 3 steps, 4.7/5 satisfaction, +55% adoption.",
-        tags: [
-          "UI",
-          "Prototype"
-        ]
-      },
-      {
-        title: "Orbit DS",
-        emoji: "🪐",
-        context: "SaaS product with no visual consistency between teams.",
-        approach: "Figma design system, tokens, 60+ components, documentation.",
-        results: "Design velocity doubled, 100% consistency, 3 teams aligned.",
-        tags: [
-          "Design System"
-        ]
-      },
-      {
-        title: "FreshFood",
-        emoji: "🥗",
-        context: "Delivery app, too long onboarding.",
-        approach: "UX redesign, micro-interactions, motion design, A/B testing.",
-        results: "Onboarding time reduced by 60%, +30% completion rate.",
-        tags: [
-          "UX",
-          "Motion"
-        ]
-      }
-    ]
-  },
-  maintenance: {
-    intro: "Versatile IT technician, I provide preventive and corrective maintenance, software sales & installation, and hardware support. Responsive and educational.",
-    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
-    splineHint: "3D robot — your maintenance assistant.",
-    skills: [
-      {
-        name: "Preventive Maintenance",
-        level: 87,
-        blurb: "Planning & audits"
-      },
-      {
-        name: "Corrective Maintenance",
-        level: 85,
-        blurb: "Diagnosis & repair"
-      },
-      {
-        name: "Software Sales",
-        level: 80,
-        blurb: "Consultancy & licensing"
-      },
-      {
-        name: "Installation & Deployment",
-        level: 84,
-        blurb: "Workstations & servers"
-      },
-      {
-        name: "User Support",
-        level: 89,
-        blurb: "Helpdesk & remote"
-      },
-      {
-        name: "Networking (LAN/Wi-Fi)",
-        level: 78,
-        blurb: "Cabling & config"
-      },
-      {
-        name: "Windows / Linux",
-        level: 82,
-        blurb: "Workstations & servers"
-      },
-      {
-        name: "Backup & Security",
-        level: 76,
-        blurb: "Backup & antivirus"
-      }
-    ],
-    services: [
-      {
-        title: "Preventive Maintenance",
-        desc: "Contracts, audits, scheduled updates."
-      },
-      {
-        title: "Troubleshooting",
-        desc: "On-site or remote intervention."
-      },
-      {
-        title: "Software Sales",
-        desc: "Advice, licensing, installation."
-      },
-      {
-        title: "Security & Backup",
-        desc: "Antivirus, backups, restoration."
-      }
-    ],
-    projects: [
-      {
-        title: "Clinique Nord",
-        emoji: "🏥",
-        context: "25 aging workstations, frequent crashes, unsaved data.",
-        approach: "Audit, maintenance plan, backup server, antivirus deployment.",
-        results: "Crashes reduced by 80%, zero data loss, SLA met over 12 months.",
-        tags: [
-          "Maintenance",
-          "Backup"
-        ]
-      },
-      {
-        title: "Ecole Tech",
-        emoji: "🏫",
-        context: "40 workstations to deploy, unstable Wi-Fi network.",
-        approach: "Image deployment, Wi-Fi mesh network, centralized configuration.",
-        results: "40 workstations in 3 days, 100% Wi-Fi coverage, 0 critical tickets.",
-        tags: [
-          "Network",
-          "Deployment"
-        ]
-      },
-      {
-        title: "Boutique SaaS",
-        emoji: "📦",
-        context: "License resale with no structured support.",
-        approach: "Catalog, client onboarding, hotline, incident tracking.",
-        results: "100+ clients supported, 4.8/5 satisfaction, churn reduced by 15%.",
-        tags: [
-          "Sales",
-          "Support"
-        ]
-      },
-      {
-        title: "Prevention Plan",
-        emoji: "🛡",
-        context: "SME with no visibility on IT risks.",
-        approach: "Complete audit, mapping, annual planning, KPIs.",
-        results: "Critical risks reduced by 60%, zero major incidents in 1 year.",
-        tags: [
-          "Audit",
-          "Preventive"
-        ]
-      }
-    ]
-  },
-  cloud: {
-    intro: "Google Cloud certified, I help SMEs migrate and optimize their infrastructure: Compute, Storage, IAM, serverless deployments, and basic observability.",
-    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
-    splineHint: "3D scene — clouds & data.",
-    skills: [
-      {
-        name: "Google Cloud (GCP)",
-        level: 83,
-        blurb: "Certified"
-      },
-      {
-        name: "Compute Engine",
-        level: 80,
-        blurb: "VMs & scaling"
-      },
-      {
-        name: "Cloud Run",
-        level: 84,
-        blurb: "Serverless containers"
-      },
-      {
-        name: "Cloud Storage / BigQuery",
-        level: 76,
-        blurb: "Data & analytics"
-      },
-      {
-        name: "IAM & Security",
-        level: 82,
-        blurb: "Least privilege"
-      },
-      {
-        name: "Cloud Functions",
-        level: 78,
-        blurb: "Serverless events"
-      },
-      {
-        name: "Networking (VPC)",
-        level: 74,
-        blurb: "Firewalls & routes"
-      },
-      {
-        name: "CI/CD Cloud Build",
-        level: 77,
-        blurb: "Automation"
-      }
-    ],
-    services: [
-      {
-        title: "Migration",
-        desc: "From on-premise to GCP, without downtime."
-      },
-      {
-        title: "Serverless",
-        desc: "Cloud Run + Functions, pay-as-you-go."
-      },
-      {
-        title: "IAM Security",
-        desc: "Access rights audit, least privilege."
-      },
-      {
-        title: "Observability",
-        desc: "Basic logging, monitoring, alerting."
-      }
-    ],
-    projects: [
-      {
-        title: "API Scale",
-        emoji: "⚡",
-        context: "Monolithic API that couldn't handle load during peaks.",
-        approach: "Redesign into microservices, Cloud Run, autoscale, Cloud Build CI/CD.",
-        results: "Autoscale from 0 to 1000 req/s, -45% cost, zero downtime in 6 months.",
-        tags: [
-          "Cloud Run",
-          "Node"
-        ]
-      },
-      {
-        title: "Data Lake",
+        title: "AZ PULSE — Management cockpit",
         emoji: "📊",
-        context: "Scattered data, time-consuming manual analysis.",
-        approach: "Storage to BigQuery pipeline, Looker Studio dashboards.",
-        results: "Real-time reporting, -80% analysis time.",
-        tags: [
-          "BigQuery",
-          "Storage"
-        ]
+        kind: "Internship · AZ Corporation",
+        context: "Management, staff, trainers and learners must find their key information at a glance.",
+        approach: "Mockups designed with Google Stitch, then built in React, with a screen-by-screen audit between mockup and final result.",
+        results: "Dashboards tailored to each role, aligned with the approved mockups.",
+        tags: ["Google Stitch", "React", "Dashboards"]
       },
       {
-        title: "Secure IAM",
-        emoji: "🔐",
-        context: "Excessive privileges, security risks on GCP.",
-        approach: "IAM audit, roles redesign, least privilege, automated audits.",
-        results: "Excessive rights reduced by 60%, zero security incidents in 1 year.",
-        tags: [
-          "IAM",
-          "Security"
-        ]
+        title: "La MEJ & EcoAir websites",
+        emoji: "📱",
+        kind: "Client",
+        context: "Visitors mostly browse on mobile, sometimes in English.",
+        approach: "Simple navigation, responsive layout, language switcher (EcoAir) and a modal photo library (La MEJ).",
+        results: "Two live websites, pleasant on mobile and desktop.",
+        tags: ["Responsive", "i18n"],
+        links: { demo: "https://lamej-cm.org" }
       },
       {
-        title: "Zero-Downtime",
-        emoji: "☁",
-        context: "VM migration from on-prem to GCP without service interruption.",
-        approach: "Blue-green strategy, replication, failover tests, rollback.",
-        results: "0-downtime migration, +30% performance, -20% cost.",
-        tags: [
-          "Compute",
-          "Migration"
-        ]
+        title: "This portfolio",
+        emoji: "✨",
+        kind: "Personal project",
+        context: "A recruiter must understand a profile in under a minute.",
+        approach: "Profile-based navigation, a color per domain, a conversational assistant, FR / EN versions and support for reduced motion.",
+        results: "A discovery journey tailored to each visitor.",
+        tags: ["UX", "Motion", "Accessibility"]
+      }
+    ]
+  },
+  devops: {
+    intro: "I make my applications reproducible and production-ready: Docker containerization, databases, reverse proxy, secrets management and deployment.",
+    splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
+    splineHint: "3D scene — from code to server.",
+    tools: ["Docker Desktop", "GitHub Actions", "Vercel", "Netlify", "Supabase", "Cloudflare"],
+    skills: [
+      {
+        name: "Docker & Docker Compose",
+        level: 75,
+        blurb: "Multi-service environments"
+      },
+      {
+        name: "Git & GitHub",
+        level: 85,
+        blurb: "Branches, reviews, collaboration"
+      },
+      {
+        name: "PostgreSQL / MariaDB",
+        level: 75,
+        blurb: "Modeling & migrations"
+      },
+      {
+        name: "Linux & command line",
+        level: 70,
+        blurb: "Shell, scripts, services"
+      },
+      {
+        name: "Nginx / Caddy",
+        level: 60,
+        blurb: "Reverse proxy & HTTPS"
+      },
+      {
+        name: "Vercel / Netlify",
+        level: 80,
+        blurb: "Website deployment"
+      },
+      {
+        name: "Supabase",
+        level: 70,
+        blurb: "Edge Functions, migrations"
+      },
+      {
+        name: "Application security",
+        level: 70,
+        blurb: "Secrets, CORS, rate limiting"
+      }
+    ],
+    services: [
+      {
+        title: "Containerization",
+        desc: "A reproducible Docker Compose environment for the whole team."
+      },
+      {
+        title: "Going live",
+        desc: "Deployment, domain name and HTTPS."
+      },
+      {
+        title: "Databases",
+        desc: "PostgreSQL / MariaDB schema, migrations and backups."
+      },
+      {
+        title: "Hardening",
+        desc: "Secrets management, CORS and rate limiting."
+      }
+    ],
+    projects: [
+      {
+        title: "ONE4ALL~connect — Infrastructure",
+        emoji: "🐳",
+        kind: "IAI personal project",
+        context: "A transport platform made of many services: Symfony API, geospatial database, real time, cache.",
+        approach: "Docker Compose: PostgreSQL + PostGIS, Redis, Mercure hub, PHP-FPM 8.3, Nginx + Caddy reverse proxy.",
+        results: "The full environment starts with a single command, identical on every machine.",
+        tags: ["Docker", "PostgreSQL", "Caddy"]
+      },
+      {
+        title: "AZ PULSE — Service architecture",
+        emoji: "🧩",
+        kind: "Internship · AZ Corporation",
+        context: "AZ Corporation's internal information system, bringing several modules together with a separate AI service.",
+        approach: "Containers for PostgreSQL, Redis, Mercure, n8n and the FastAPI AI service, with a separate production configuration and a deployment guide.",
+        results: "Independent, documented services, ready for server deployment.",
+        tags: ["Docker", "FastAPI", "n8n"]
+      },
+      {
+        title: "This portfolio",
+        emoji: "🚀",
+        kind: "Personal project",
+        context: "A personal site with an AI assistant that must never expose a secret key.",
+        approach: "Front end on Vercel, assistant on Supabase Edge Functions, SQL migrations, server-side secrets, CORS and rate limiting.",
+        results: "API keys stay protected and the assistant is protected against abuse.",
+        tags: ["Vercel", "Supabase", "Security"]
+      },
+      {
+        title: "La MEJ & EcoAir websites",
+        emoji: "🌍",
+        kind: "Client",
+        context: "Two Cameroonian organizations with no web presence.",
+        approach: "Vite production builds, deployment and domain name configuration.",
+        results: "Two live websites: lamej-cm.org and ecoair-cm.org.",
+        tags: ["Vite", "Deployment", "DNS"],
+        links: { demo: "https://ecoair-cm.org" }
       }
     ]
   },
   ai: {
-    intro: "Specialist in artificial intelligence integration and process automation. I design smart and connected workflows to boost your productivity and free up time.",
+    intro: "I integrate artificial intelligence into real applications: conversational assistants, specialized agents and n8n automations, always bounded by business rules.",
     splineUrl: "https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode",
     splineHint: "Interactive 3D scene — explore automation.",
+    tools: ["n8n", "Claude", "ChatGPT", "Gemini", "Google AI Studio", "GitHub Copilot", "Make", "Zapier"],
     skills: [
       {
-        name: "AI Integration (OpenAI, Anthropic)",
-        level: 88,
-        blurb: "APIs, RAG & Agents"
-      },
-      {
-        name: "n8n / Make / Zapier",
-        level: 90,
-        blurb: "Complex workflows & APIs"
-      },
-      {
-        name: "Opal & Web Scraping",
-        level: 82,
-        blurb: "Local extraction & automation"
-      },
-      {
-        name: "LangChain / Flowise",
-        level: 75,
-        blurb: "Autonomous agent development"
-      },
-      {
-        name: "Python / Scripting",
+        name: "n8n",
         level: 80,
-        blurb: "Automation & data manipulation"
+        blurb: "Workflows & webhooks"
       },
       {
-        name: "REST APIs & Webhooks",
-        level: 86,
-        blurb: "Applications integration"
-      },
-      {
-        name: "Vector Databases",
+        name: "LLM integration",
         level: 78,
-        blurb: "Memory for AIs (PGVector)"
+        blurb: "Gemini, OpenAI"
+      },
+      {
+        name: "Prompt engineering",
+        level: 80,
+        blurb: "Instructions & JSON output"
+      },
+      {
+        name: "Python / FastAPI",
+        level: 70,
+        blurb: "AI services"
+      },
+      {
+        name: "Specialized agents",
+        level: 70,
+        blurb: "Analysis, documents, projects"
+      },
+      {
+        name: "REST APIs & webhooks",
+        level: 85,
+        blurb: "Integration"
+      },
+      {
+        name: "Streaming",
+        level: 70,
+        blurb: "Progressive responses (SSE)"
       }
     ],
     services: [
       {
-        title: "AI Workflows & n8n",
-        desc: "Automation of repetitive tasks with n8n, Make, or custom scripts."
+        title: "n8n workflows",
+        desc: "Automating repetitive tasks: alerts, syncing, follow-ups."
       },
       {
-        title: "LLM Integration",
-        desc: "Development of smart assistants connected to your knowledge bases."
+        title: "AI assistants",
+        desc: "Assistants connected to your data and business rules."
       },
       {
-        title: "Business Automation",
-        desc: "Data synchronization, automated alerts, and lead management."
+        title: "AI in your apps",
+        desc: "Adding AI features to an existing web application."
       },
       {
-        title: "AI Audit & Consulting",
-        desc: "Analysis of your processes to identify automation opportunities."
+        title: "Consulting",
+        desc: "Spotting the tasks that would benefit from automation."
       }
     ],
     projects: [
       {
-        title: "RAG Client Support",
+        title: "AZ PULSE — AI Workspace",
+        emoji: "🧠",
+        kind: "Internship · AZ Corporation",
+        context: "Managers want summaries and alerts without digging through every module.",
+        approach: "Python FastAPI service with 5 specialized agents (chat, analytics, documents, projects, strategy), called by the Symfony API within the user's permissions.",
+        results: "Working Symfony → FastAPI pipeline; AI interface being finalized.",
+        tags: ["FastAPI", "Python", "Agents"]
+      },
+      {
+        title: "ONE4ALL~connect — n8n agents",
+        emoji: "🚌",
+        kind: "IAI personal project",
+        context: "A transport service must answer travelers, anticipate delays and recommend trips.",
+        approach: "n8n agents connected to the Symfony back end: chatbot, delay prediction, recommendations, with fallback rules when the AI is unavailable.",
+        results: "13 services analyzed and documented for AI integration, with a prioritized rollout plan.",
+        tags: ["n8n", "Symfony", "LLM"]
+      },
+      {
+        title: "AZ ORIENTA — AI guidance counselor",
+        emoji: "🧭",
+        kind: "Internship · AZ Corporation",
+        context: "After the quiz, students need personalized explanations of the suggested paths.",
+        approach: "n8n chat fed by quiz answers, data sent securely (JWT) and conversation history.",
+        results: "Personalized guidance, available at any time.",
+        tags: ["n8n", "AI chat", "JWT"]
+      },
+      {
+        title: "Hermes — this portfolio's assistant",
         emoji: "🤖",
-        context: "Client support overwhelmed by repetitive requests, high response time.",
-        approach: "n8n workflow connected to OpenAI API (GPT-4o) with FAQ semantic search.",
-        results: "-65% tickets requiring human action, instant 24/7 response.",
-        tags: [
-          "n8n",
-          "OpenAI",
-          "RAG"
-        ]
-      },
-      {
-        title: "Content Generator",
-        emoji: "✍",
-        context: "Need to publish daily on multiple platforms without spending hours.",
-        approach: "Creation of an autonomous AI agent with n8n and Opal to monitor the web, synthesize and schedule.",
-        results: "Online presence doubled, 10h of writing work saved per week.",
-        tags: [
-          "Opal",
-          "n8n",
-          "OpenAI"
-        ]
-      },
-      {
-        title: "CRM Automation",
-        emoji: "⚙",
-        context: "Manual entry of invoices and clients between Stripe, Airtable, and HubSpot.",
-        approach: "Make + Webhooks workflow managing transactions and errors in real-time.",
-        results: "0 data entry errors, instant processing, 5h administrative hours saved per week.",
-        tags: [
-          "Make",
-          "HubSpot"
-        ]
-      },
-      {
-        title: "Leads Scraper",
-        emoji: "⚡",
-        context: "Tedious sales prospecting from website lists.",
-        approach: "Python script + Opal scraper with automatic enrichment via Claude API.",
-        results: "Database of 500 qualified leads per day with verified emails.",
-        tags: [
-          "Opal",
-          "Python",
-          "Claude API"
-        ]
+        kind: "Personal project",
+        context: "Recruiters have little time to explore a portfolio.",
+        approach: "Gemini through a Supabase Edge Function: streamed answers, structured JSON output, navigation actions confirmed by the visitor, rate limiting and stored history.",
+        results: "An assistant that presents my profile and guides visitors at any hour.",
+        tags: ["Gemini", "Supabase", "Streaming"]
       }
     ]
-  }
+  },
 };
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    quote: "Keyssel transformed our online store. Responsive, creative, and professional from start to finish.",
-    author: "Awa Diop",
-    role: "Owner, Maison Baobab",
-    avatar: "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "A rare profile: both creative and rigorous on technology. Our app has never been so stable.",
-    author: "Mamadou Sow",
-    role: "CTO, Nova Shop",
-    avatar: "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "The delivered design system halved our production time. Stunning.",
-    author: "Sarah Lopez",
-    role: "Product Manager, Orbit",
-    avatar: "https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=200"
-  },
-  {
-    quote: "Impeccable maintenance, quick interventions, zero breakdown in 12 months. I recommend without hesitation.",
-    author: "Dr. Cheikh Fall",
-    role: "Director, Clinique Nord",
-    avatar: "https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=200"
-  }
-];
+export const TESTIMONIALS: Testimonial[] = [];
 
 export const CERTIFICATIONS: Certification[] = [
   {
-    title: "Google Cloud Associate Engineer",
+    title: "Software Engineering Degree — Ingénieur des Travaux Informatiques (certificate of completion)",
+    org: "IAI Cameroon",
+    year: "2026",
+    emoji: "🎓",
+    status: "obtained"
+  },
+  {
+    title: "Bachelor's Degree in Computer Science (certificate of completion)",
+    org: "IAI Cameroon",
+    year: "2026",
+    emoji: "🎓",
+    status: "obtained"
+  },
+  {
+    title: "Higher Technician Diploma (DTS) — Software Engineering",
+    org: "IAI Cameroon",
+    year: "2025",
+    emoji: "📜",
+    status: "obtained"
+  },
+  {
+    title: "Google Cloud — Associate Cloud Engineer",
     org: "Google Cloud",
-    year: "2024",
-    emoji: "☁"
+    year: "",
+    emoji: "☁",
+    status: "in_progress"
   },
   {
-    title: "Bachelor in Computer Science",
-    org: "Digital University",
-    year: "2022",
-    emoji: "🎓"
+    title: "Google UX Design Professional Certificate",
+    org: "Google · Coursera",
+    year: "",
+    emoji: "✦",
+    status: "in_progress"
   },
   {
-    title: "UX Design Certification",
-    org: "Google Career Certificates",
-    year: "2023",
-    emoji: "✦"
-  },
-  {
-    title: "Advanced React Training",
-    org: "Meta",
-    year: "2023",
-    emoji: "⚛"
+    title: "Meta Front-End Developer (Advanced React)",
+    org: "Meta · Coursera",
+    year: "",
+    emoji: "⚛",
+    status: "in_progress"
   }
 ];
 
@@ -992,27 +847,72 @@ export const SOFT_SKILLS: SoftSkill[] = [
 
 export const TIMELINE: TimelineItem[] = [
   {
-    year: "2024",
-    title: "Cloud Engineer",
-    org: "Freelance",
-    desc: "Migration and optimization of GCP infrastructures for SMEs."
+    year: "2025 – 2026",
+    title: "Full-stack developer intern",
+    org: "AZ Corporation",
+    desc: "Designed and built AZ PULSE, an internal information system. Certificate of completion for the Ingénieur des Travaux Informatiques degree and the Licence in computer science."
   },
   {
-    year: "2023",
-    title: "UX Designer / Developer",
-    org: "Studio Ndaax",
-    desc: "Branding, UI/UX and front-end development for local brands."
+    year: "2025 – present",
+    title: "Freelance graphic designer",
+    org: "Freelance",
+    desc: "Logos, brand guidelines and professional visuals."
+  },
+  {
+    year: "2024 – 2025",
+    title: "Web developer intern",
+    org: "AZ Corporation",
+    desc: "Built AZ ORIENTA AI, a study-guidance platform. Earned the DTS in Software Engineering."
+  },
+  {
+    year: "2024 – present",
+    title: "Freelance web developer",
+    org: "Freelance",
+    desc: "Custom websites and web solutions for La MEJ and EcoAir."
+  },
+  {
+    year: "2023 – 2026",
+    title: "Software Engineering program",
+    org: "IAI Cameroon",
+    desc: "Engineering program after a science baccalaureate (2023); personal project ONE4ALL~connect developed over 3 years."
   },
   {
     year: "2022",
-    title: "Graphic Designer",
-    org: "Freelance",
-    desc: "Visual identities and print layouts for entrepreneurs."
+    title: "Summer internship — IT maintenance",
+    org: "AZ Corporation",
+    desc: "First work experience: diagnosing and servicing computers."
+  }
+];
+
+export const TOOLBOX: ToolGroup[] = [
+  {
+    title: "Development",
+    tools: ["VS Code", "Git", "GitHub", "Postman", "Docker Desktop", "Terminal (PowerShell / Bash)"]
   },
   {
-    year: "2021",
-    title: "IT Technician",
-    org: "Clinique Nord",
-    desc: "Preventive maintenance, deployment, and user support."
+    title: "Design & creative",
+    tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign", "Adobe Premiere Pro", "Canva"]
+  },
+  {
+    title: "Office",
+    tools: ["Microsoft Word", "Microsoft Excel", "Microsoft PowerPoint", "Outlook", "Google Workspace"]
+  },
+  {
+    title: "AI & productivity",
+    tools: ["Claude", "ChatGPT", "Gemini", "GitHub Copilot", "NotebookLM", "Perplexity"]
+  },
+  {
+    title: "Project management",
+    tools: ["Jira", "Trello", "Notion", "GitHub Projects", "Slack", "Microsoft Teams"]
   }
+];
+
+/** Projects highlighted on the home page, referenced by domain and position in that domain's list. */
+export const FEATURED_PROJECTS: { domain: DomainId; index: number }[] = [
+  { domain: "dev", index: 0 },
+  { domain: "dev", index: 1 },
+  { domain: "dev", index: 2 },
+  { domain: "dev", index: 3 },
+  { domain: "dev", index: 4 },
+  { domain: "ai", index: 3 }
 ];

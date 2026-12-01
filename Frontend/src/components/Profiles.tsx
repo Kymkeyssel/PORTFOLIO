@@ -17,7 +17,7 @@ interface Props {
 export default function Profiles({ onNavigate, activeDomain, onSelectDomain }: Props) {
   const [domain, setDomain] = useState<DomainId | null>(activeDomain);
   const [scrolled, setScrolled] = useState(false);
-  const { t, tData } = useLanguage();
+  const { lang, t, tData } = useLanguage();
 
   // Sync with navbar dropdown selection
   useEffect(() => {
@@ -137,6 +137,19 @@ export default function Profiles({ onNavigate, activeDomain, onSelectDomain }: P
             subtitle={t('skills_subtitle')}
             accent={meta.accent} chip={meta.chip} />
           <SkillChart skills={data.skills} chip={meta.chip} domain={domain} />
+          <div className="mt-10 text-center">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/50">
+              {lang === 'fr' ? 'Outils du quotidien' : 'Everyday tools'}
+            </p>
+            <ul className="mt-3 flex flex-wrap justify-center gap-2">
+              {data.tools.map((tool) => (
+                <li key={tool} className="rounded-full px-3 py-1.5 text-xs font-medium"
+                  style={{ background: `${meta.chip}1a`, color: meta.chip, border: `1px solid ${meta.chip}33` }}>
+                  {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* Projects (case studies) */}
@@ -170,7 +183,7 @@ export default function Profiles({ onNavigate, activeDomain, onSelectDomain }: P
     );
   }
 
-  // Landing: 6 domain cards (Contact card removed)
+  // Landing: domain cards (Contact card removed)
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 sm:pt-32">
       <div className="mb-12 text-center" style={{ animation: 'fadeUp 0.6s both' }}>

@@ -76,8 +76,7 @@ export function HermesWidget({ onNavigateTab, onNavigateDomain }: HermesWidgetPr
     dev: { fr: 'Développement Web', en: 'Web Development' },
     design: { fr: 'Design Graphique', en: 'Graphic Design' },
     uiux: { fr: 'UI/UX Design', en: 'UI/UX Design' },
-    maintenance: { fr: 'Maintenance IT', en: 'IT Maintenance' },
-    cloud: { fr: 'Cloud', en: 'Cloud' },
+    devops: { fr: 'DevOps & Déploiement', en: 'DevOps & Deployment' },
     ai: { fr: 'IA & Automatisation', en: 'AI & Automation' },
   };
 
@@ -143,8 +142,8 @@ export function HermesWidget({ onNavigateTab, onNavigateDomain }: HermesWidgetPr
             >
               <button onClick={handleOpen} className="text-left text-sm leading-relaxed hover:text-violet-200">
                 {lang === 'fr'
-                  ? 'Bonjour ! Je suis Kym. Voulez-vous un résumé de ses compétences Cloud ou Dev ?'
-                  : 'Hi! I’m Kym. Would you like a summary of Keyssel’s Cloud or Web Development skills?'}
+                  ? 'Bonjour ! Je suis Kym. Voulez-vous un résumé de ses compétences en développement web ou en IA ?'
+                  : 'Hi! I’m Kym. Would you like a summary of Keyssel’s web development or AI skills?'}
               </button>
               <button
                 onClick={() => setShowInvite(false)}

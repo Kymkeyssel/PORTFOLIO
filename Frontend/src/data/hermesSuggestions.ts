@@ -13,13 +13,13 @@ export const INITIAL_SUGGESTIONS = {
     'Parle-moi de ses projets',
     'Pourquoi devriez-vous le recruter ?',
     'Quelles technologies maîtrise-t-il ?',
-    'Quelle est sa certification Cloud ?',
+    'Quel est son projet phare ?',
   ],
   en: [
     'Tell me about his projects',
     'Why should you hire him?',
     'What technologies does he master?',
-    'What is his Cloud certification?',
+    'What is his flagship project?',
   ],
 };
 

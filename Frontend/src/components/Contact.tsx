@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import SocialLinks from './SocialLinks';
 import {
-  Mail, Phone, MapPin, Github, Linkedin, Send, CheckCircle2, ArrowRight, MessageCircle,
+  Mail, Phone, MapPin, Send, CheckCircle2, ArrowRight, MessageCircle,
 } from 'lucide-react';
 import type { TabId } from '@/data/portfolio';
 
@@ -125,16 +126,7 @@ export default function Contact({ onNavigate }: Props) {
           </div>
 
           <div className="col-span-2 grid grid-cols-2 gap-3">
-            <a href={tData.PROFILE.links.github} target="_blank" rel="noreferrer"
-              className="glass-card bg-white/15 flex flex-col items-center gap-2 p-4 transition hover:-translate-y-1 hover:bg-white/20">
-              <Github className="h-5 w-5 text-white" />
-              <span className="text-xs text-white/60">GitHub</span>
-            </a>
-            <a href={tData.PROFILE.links.linkedin} target="_blank" rel="noreferrer"
-              className="glass-card bg-white/15 flex flex-col items-center gap-2 p-4 transition hover:-translate-y-1 hover:bg-white/20">
-              <Linkedin className="h-5 w-5 text-white" />
-              <span className="text-xs text-white/60">LinkedIn</span>
-            </a>
+            <SocialLinks variant="tile" />
           </div>
 
           {/* Availability Status Badge */}

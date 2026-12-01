@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function ProjectCard({ project, chip, index }: Props) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <article
       className="glass-card group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white/10"
@@ -26,28 +26,40 @@ export default function ProjectCard({ project, chip, index }: Props) {
         >
           {project.emoji}
         </span>
-        <h3 className="text-base font-semibold text-white">{project.title}</h3>
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-white">{project.title}</h3>
+          {(project.kind || project.status) && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {project.kind && <span className="text-[11px] font-medium text-white/50">{project.kind}</span>}
+              {project.status === 'in_progress' && (
+                <span className="rounded-full border border-dashed border-amber-300/40 bg-amber-300/10 px-2 text-[10px] font-semibold text-amber-200">
+                  {lang === 'fr' ? 'En cours' : 'In progress'}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="mt-4 space-y-3 text-sm">
         <div className="flex gap-2">
           <Target className="mt-0.5 h-4 w-4 shrink-0" style={{ color: chip }} />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Contexte</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{t('project_card_context')}</p>
             <p className="text-white/70">{project.context}</p>
           </div>
         </div>
         <div className="flex gap-2">
           <Wrench className="mt-0.5 h-4 w-4 shrink-0" style={{ color: chip }} />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Approche</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{t('project_card_approach')}</p>
             <p className="text-white/70">{project.approach}</p>
           </div>
         </div>
         <div className="flex gap-2">
           <TrendingUp className="mt-0.5 h-4 w-4 shrink-0" style={{ color: chip }} />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Résultats</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">{t('project_card_results')}</p>
             <p className="font-medium text-white" style={{ color: chip }}>{project.results}</p>
           </div>
         </div>

@@ -1,72 +1,102 @@
-import { useEffect, useState } from 'react';
-import Navbar from '@/components/Navbar';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Background from '@/components/Background';
-import Footer from '@/components/Footer';
-import Home from '@/components/Home';
 import About from '@/components/About';
-import Profiles from '@/components/Profiles';
 import Contact from '@/components/Contact';
-import type { TabId, DomainId } from '@/data/portfolio';
-import { useLanguage } from '@/context/LanguageContext';
 import { HermesWidget } from '@/components/hermes';
+import { useLanguage } from '@/context/LanguageContext';
+import type { DomainId, TabId } from '@/data/portfolio';
+import SiteNav from '@/site/SiteNav';
+import SiteFooter from '@/site/SiteFooter';
+import HomePage from '@/site/HomePage';
+import ProjectPage from '@/site/ProjectPage';
+import ExpertisePage from '@/site/ExpertisePage';
+import NotFound from '@/site/NotFound';
 
-const HOME_THEME = {
-  glow: 'rgba(167,139,250,0.45)',
-  accent: 'from-violet-400 via-fuchsia-400 to-sky-400',
-  splineUrl: 'https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode', // Modifié ici
+const SPLINE_HOME = 'https://prod.spline.design/fxAyUTjHYf1387zg/scene.splinecode';
+
+const TAB_ROUTES: Record<TabId, string> = {
+  home: '/',
+  about: '/a-propos',
+  profiles: '/expertises',
+  contact: '/contact',
 };
 
+function useTabNavigation() {
+  const navigate = useNavigate();
+  return {
+    goTab: (id: TabId) => navigate(TAB_ROUTES[id]),
+    goDomain: (id: DomainId) => navigate(`/expertises/${id}`),
+  };
+}
+
+function Page({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.main
+      id="contenu"
+      initial={reduce ? { opacity: 0 } : { opacity: 0, clipPath: 'inset(10% 0% 0% 0%)', y: 40 }}
+      animate={reduce ? { opacity: 1 } : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', y: 0 }}
+      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -24, transition: { duration: 0.25 } }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      onAnimationComplete={(def) => {
+        // Drop the clip once revealed so sticky/overflowing children are not cut.
+        if (typeof def === 'object') (document.getElementById('contenu') as HTMLElement | null)?.style.removeProperty('clip-path');
+      }}
+    >
+      {children}
+    </motion.main>
+  );
+}
+
 export default function App() {
-  const [tab, setTab] = useState<TabId>('home');
-  const [domain, setDomain] = useState<DomainId | null>(null);
-  const { tData } = useLanguage();
+  const location = useLocation();
+  const { tData, lang } = useLanguage();
+  const { goTab, goDomain } = useTabNavigation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [tab, domain]);
+    if (location.hash) {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 400);
+    } else {
+      window.scrollTo({ top: 0 });
+    }
+  }, [location.pathname, location.hash]);
 
-  const goTab = (id: TabId) => {
-    setDomain(null);
-    setTab(id);
-  };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
-  const goDomain = (id: DomainId) => {
-    setDomain(id);
-    setTab('profiles');
-  };
-
-  // Determine active theme & spline scene for the background
-  const activeMeta = domain ? tData.DOMAINS_META.find((d) => d.id === domain) : null;
-  const activeDomainData = domain ? tData.DOMAINS[domain] : null;
-
-  const glow = activeMeta?.glow ?? HOME_THEME.glow;
-  const accent = activeMeta?.accent ?? HOME_THEME.accent;
-  const splineUrl = activeDomainData?.splineUrl ?? HOME_THEME.splineUrl;
+  const domainMatch = location.pathname.match(/^\/expertises\/(\w+)/);
+  const activeMeta = domainMatch ? tData.DOMAINS_META.find((d) => d.id === domainMatch[1]) : null;
+  const glow = activeMeta?.glow ?? 'rgba(167,139,250,0.40)';
+  const accent = activeMeta?.accent ?? 'from-violet-400 via-fuchsia-400 to-sky-400';
 
   return (
     <div className="relative min-h-screen">
-      <Background glow={glow} accent={accent} splineUrl={splineUrl} />
-      <Navbar
-        active={tab}
-        onChange={goTab}
-        activeDomain={domain}
-        onSelectDomain={goDomain}
-      />
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-bone focus:px-4 focus:py-2 focus:text-ink"
+      >
+        {lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}
+      </a>
+      <Background glow={glow} accent={accent} splineUrl={SPLINE_HOME} />
+      <SiteNav />
 
-      <main key={`${tab}-${domain ?? ''}`} className="animate-fadeIn">
-        {tab === 'home' && <Home onNavigate={goTab} onSelectDomain={goDomain} />}
-        {tab === 'about' && <About onNavigate={goTab} />}
-        {tab === 'profiles' && (
-          <Profiles
-            onNavigate={goTab}
-            activeDomain={domain}
-            onSelectDomain={goDomain}
-          />
-        )}
-        {tab === 'contact' && <Contact onNavigate={goTab} />}
-      </main>
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Page><HomePage /></Page>} />
+          <Route path="/projets/:slug" element={<Page><ProjectPage /></Page>} />
+          <Route path="/expertises" element={<Page><ExpertisePage /></Page>} />
+          <Route path="/expertises/:domain" element={<Page><ExpertisePage /></Page>} />
+          <Route path="/a-propos" element={<Page><About onNavigate={goTab} /></Page>} />
+          <Route path="/contact" element={<Page><Contact onNavigate={goTab} /></Page>} />
+          <Route path="*" element={<Page><NotFound /></Page>} />
+        </Routes>
+      </AnimatePresence>
 
-      <Footer onNavigate={goTab} />
+      <SiteFooter />
       <HermesWidget onNavigateTab={goTab} onNavigateDomain={goDomain} />
     </div>
   );
