@@ -19,18 +19,20 @@ function corsHeaders(origin: string | null): Record<string, string> {
 // Configuration
 // ---------------------------------------------------------------------------
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY')
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')
 const DB_URL = Deno.env.get('SUPABASE_DB_URL')
 
 // Modèle configurable via GEMINI_MODEL, avec repli automatique sur des modèles stables.
 // NOTE: gemini-1.5-flash et gemini-2.0-flash ont été retirés de l'API — c'était la
 // cause du bug "no reply" (404) puis de la lenteur (chaque appel testait d'abord un
 // modèle mort). gemini-2.5-flash est le modèle stable de référence.
-const GEMINI_MODELS = [
+// Modeles configurables. Le fallback evite le modele 2.0 retire et place
+// les modeles generiques recents avant l'ancien 2.5 pour les nouveaux projets.
+const GEMINI_MODELS = [...new Set([
   Deno.env.get('GEMINI_MODEL'),
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
   'gemini-2.5-flash',
-  'gemini-2.0-flash',
-].filter((m): m is string => Boolean(m))
+].filter((m): m is string => Boolean(m)))]
 
 const MAX_BODY_BYTES = 100_000
 const HISTORY_LIMIT = 20
@@ -522,16 +524,10 @@ serve(async (req: Request) => {
     return new Response('ok', { headers })
   }
 
-  // Auth minimale : vérifier que la clé anon (publique) est bien envoyée.
-  if (ANON_KEY) {
-    const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? ''
-    if (token !== ANON_KEY) {
-      return new Response(JSON.stringify({ error: 'Clé d\'accès invalide.' }), {
-        status: 401,
-        headers: { ...headers, 'Content-Type': 'application/json' },
-      })
-    }
-  }
+  // Cette fonction est publique (verify_jwt=false) : la clé anon/publishable
+  // côté navigateur n'est pas un secret et ne doit pas être comparée à une clé
+  // serveur, car les projets Supabase récents utilisent le format sb_publishable.
+  // L'abus est limité par le rate limit IP ci-dessous.
 
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||

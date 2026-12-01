@@ -1,66 +1,126 @@
 import * as frData from '@/data/portfolio';
 import * as enData from '@/data/portfolio_en';
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  })[char] ?? char);
-}
-
-/** Opens a concise, printable recruiter brief using the selected site language. */
-export function openRecruiterBrief(lang: 'fr' | 'en'): void {
+/** Creates a compact recruiter brief PDF and returns its base64 content. */
+export async function createRecruiterBriefPdf(lang: 'fr' | 'en'): Promise<string> {
+  const { jsPDF } = await import('jspdf');
   const data = lang === 'fr' ? frData : enData;
   const profile = data.PROFILE;
   const focusDomains = ['dev', 'cloud', 'uiux'] as const;
   const domainNames = new Map(data.DOMAINS_META.map((domain) => [domain.id, domain.label]));
-  const specialties = data.DOMAINS_META
-    .map((domain) => `<li>${escapeHtml(domain.label)} <span>${escapeHtml(domain.tagline)}</span></li>`)
-    .join('');
-  const selectedProjects = focusDomains.flatMap((id) =>
-    data.DOMAINS[id].projects.slice(0, 1).map((project) => ({ project, domain: domainNames.get(id) ?? id }))
-  );
-  const projects = selectedProjects.map(({ project, domain }) => `
-    <article>
-      <p class="eyebrow">${escapeHtml(domain)}</p>
-      <h3>${escapeHtml(project.title)}</h3>
-      <p>${escapeHtml(project.context)}</p>
-      <p><strong>${lang === 'fr' ? 'Contribution' : 'Contribution'} :</strong> ${escapeHtml(project.approach)}</p>
-    </article>`).join('');
-  const langText = lang === 'fr'
-    ? { title: 'Fiche de synthèse', subtitle: 'Profil professionnel', print: 'Imprimer / Enregistrer en PDF', specialties: 'Domaines', projects: 'Projets sélectionnés', contact: 'Contact' }
-    : { title: 'Recruiter brief', subtitle: 'Professional profile', print: 'Print / Save as PDF', specialties: 'Focus areas', projects: 'Selected projects', contact: 'Contact' };
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 18;
+  const contentWidth = pageWidth - margin * 2;
+  let y = 62;
 
-  const popup = window.open('', '_blank');
-  if (!popup) return;
-  popup.opener = null;
-  popup.document.write(`<!doctype html>
-    <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="${escapeHtml(window.location.origin)}/">
-    <title>${escapeHtml(langText.title)} — ${escapeHtml(profile.name)}</title>
-    <style>
-      *{box-sizing:border-box}body{margin:0;background:#f4f3f8;color:#1c1b25;font:15px/1.55 Arial,sans-serif}
-      main{max-width:850px;margin:32px auto;padding:42px;background:white;border-radius:20px;box-shadow:0 12px 48px #16132a18}
-      header{border-bottom:2px solid #a78bfa;padding-bottom:20px}h1{font-size:34px;line-height:1.1;margin:4px 0}h2{font-size:18px;margin:28px 0 10px}
-      .eyebrow{color:#7654c8;text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:700;margin:0 0 6px}
-      .muted{color:#686775}.contact{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px}
-      ul{padding-left:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}li span{display:block;color:#686775;font-size:12px}
-      article{border:1px solid #e9e6f0;border-radius:12px;padding:14px 16px;margin-top:10px;break-inside:avoid}article h3{margin:0 0 5px;font-size:16px}article p{margin:5px 0}
-      a{color:#6546b8}.toolbar{margin:0 auto 16px;max-width:850px;text-align:right}button{border:0;border-radius:99px;background:#7654c8;color:white;padding:11px 18px;font-weight:700;cursor:pointer}
-      @media print{body{background:white}main{margin:0 auto;padding:18px 26px;box-shadow:none;max-width:none}.toolbar{display:none}h2{margin-top:18px}article{padding:10px 12px}}
-    </style></head><body>
-    <div class="toolbar"><button onclick="window.print()">${escapeHtml(langText.print)}</button></div>
-    <main><header><p class="eyebrow">${escapeHtml(langText.subtitle)}</p><h1>${escapeHtml(profile.name)}</h1>
-      <p class="muted">${escapeHtml(profile.role)} · ${escapeHtml(profile.location)}</p>
-      <p>${escapeHtml(profile.resume)}</p>
-      <div class="contact"><span>${escapeHtml(profile.email)}</span><span>${escapeHtml(profile.phone)}</span>
-        <a href="${escapeHtml(profile.links.linkedin)}">LinkedIn</a><a href="${escapeHtml(profile.links.github)}">GitHub</a>
-        <a href="${escapeHtml(profile.cvUrl)}">${lang === 'fr' ? 'Voir le CV' : 'View CV'}</a></div>
-    </header><h2>${escapeHtml(langText.specialties)}</h2><ul>${specialties}</ul>
-    <h2>${escapeHtml(langText.projects)}</h2>${projects}
-    <h2>${escapeHtml(langText.contact)}</h2><p>${escapeHtml(profile.email)} · ${escapeHtml(profile.phone)}</p></main>
-    </body></html>`);
-  popup.document.close();
+  pdf.setProperties({
+    title: lang === 'fr' ? 'Fiche de synthèse recruteur' : 'Recruiter brief',
+    subject: profile.name,
+    author: profile.name,
+  });
+
+  const ensureSpace = (height: number) => {
+    if (y + height > pageHeight - margin) {
+      pdf.addPage();
+      y = margin;
+    }
+  };
+
+  const addParagraph = (text: string, options?: { fontSize?: number; color?: [number, number, number]; indent?: number }) => {
+    const fontSize = options?.fontSize ?? 9.5;
+    const indent = options?.indent ?? 0;
+    const lineHeight = fontSize * 0.48;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(fontSize);
+    pdf.setTextColor(...(options?.color ?? [67, 69, 82]));
+    const lines = pdf.splitTextToSize(text, contentWidth - indent) as string[];
+    ensureSpace(lines.length * lineHeight + 2);
+    pdf.text(lines, margin + indent, y);
+    y += lines.length * lineHeight + 2;
+  };
+
+  const addSection = (title: string) => {
+    ensureSpace(14);
+    y += 3;
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(12);
+    pdf.setTextColor(95, 70, 180);
+    pdf.text(title, margin, y);
+    y += 3;
+    pdf.setDrawColor(224, 220, 237);
+    pdf.setLineWidth(0.3);
+    pdf.line(margin, y, pageWidth - margin, y);
+    y += 6;
+  };
+
+  // En-tête coloré du document.
+  pdf.setFillColor(30, 27, 75);
+  pdf.rect(0, 0, pageWidth, 52, 'F');
+  pdf.setFillColor(139, 92, 246);
+  pdf.rect(0, 51, pageWidth, 1.5, 'F');
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9);
+  pdf.setTextColor(196, 181, 253);
+  pdf.text(lang === 'fr' ? 'PROFIL PROFESSIONNEL' : 'PROFESSIONAL PROFILE', margin, 15);
+  pdf.setFontSize(23);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(profile.name, margin, 27, { maxWidth: contentWidth });
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(229, 231, 245);
+  const roleAndLocation = `${profile.role} | ${profile.location}`;
+  pdf.text(pdf.splitTextToSize(roleAndLocation, contentWidth), margin, 36);
+
+  addParagraph(profile.resume, { fontSize: 10, color: [48, 49, 62] });
+
+  addSection(lang === 'fr' ? 'Domaines de compétence' : 'Focus areas');
+  data.DOMAINS_META.forEach((domain) => {
+    pdf.setFillColor(139, 92, 246);
+    pdf.circle(margin + 1.5, y - 1, 1.1, 'F');
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(9.5);
+    pdf.setTextColor(38, 39, 52);
+    pdf.text(domain.label, margin + 6, y);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(8.5);
+    pdf.setTextColor(105, 106, 119);
+    pdf.text(`- ${domain.tagline}`, margin + 6, y + 4.5, { maxWidth: contentWidth - 8 });
+    y += 11;
+    ensureSpace(11);
+  });
+
+  addSection(lang === 'fr' ? 'Projets sélectionnés' : 'Selected projects');
+  const selectedProjects = focusDomains.flatMap((id) =>
+    data.DOMAINS[id].projects.slice(0, 1).map((project) => ({
+      project,
+      domain: domainNames.get(id) ?? id,
+    }))
+  );
+  selectedProjects.forEach(({ project, domain }) => {
+    ensureSpace(24);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.setTextColor(38, 39, 52);
+    pdf.text(`${domain} | ${project.title}`, margin, y);
+    y += 5;
+    addParagraph(project.context, { fontSize: 8.8 });
+    addParagraph(`${lang === 'fr' ? 'Contribution' : 'Contribution'}: ${project.approach}`, {
+      fontSize: 8.8,
+      color: [77, 67, 117],
+    });
+    if (project.results) {
+      addParagraph(`${lang === 'fr' ? 'Résultats' : 'Results'}: ${project.results}`, { fontSize: 8.8 });
+    }
+    y += 2;
+  });
+
+  addSection(lang === 'fr' ? 'Contact' : 'Contact');
+  addParagraph(`${profile.email} | ${profile.phone}`);
+  addParagraph(`LinkedIn: ${profile.links.linkedin}`, { fontSize: 8.5, color: [95, 70, 180] });
+  addParagraph(`GitHub: ${profile.links.github}`, { fontSize: 8.5, color: [95, 70, 180] });
+
+  const dataUri = pdf.output('datauristring');
+  return dataUri.slice(dataUri.indexOf(',') + 1);
 }

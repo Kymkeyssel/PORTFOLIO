@@ -6,6 +6,7 @@ import {
   resetHermesHistory,
   type HermesHistoryMessage,
 } from '@/lib/hermesClient';
+import { createRecruiterBriefPdf } from '@/lib/recruiterBrief';
 
 const STORAGE_KEY = 'hermes:messages:v1';
 const HISTORY_LIMIT = 20;
@@ -76,12 +77,14 @@ export function useHermes({
   const [error, setError] = useState<string | null>(null);
   const [retriableMessage, setRetriableMessage] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<HermesAction | null>(null);
+  const [briefGenerationStep, setBriefGenerationStep] = useState<'preparing' | 'organizing' | 'finalizing' | null>(null);
 
   // Références toujours à jour (corrige la race condition sur l'historique).
   const messagesRef = useRef<Message[]>(messages);
   const langRef = useRef<'fr' | 'en'>(lang);
   const busyRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const briefGenerationRef = useRef(0);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -241,6 +244,76 @@ export function useHermes({
     [performRequest, buildHistory]
   );
 
+  const generateBrief = useCallback(async () => {
+    if (busyRef.current || briefGenerationStep) return;
+
+    busyRef.current = true;
+    const operationId = ++briefGenerationRef.current;
+    const generationLang = langRef.current;
+    const userMessage: Message = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: generationLang === 'fr'
+        ? 'Générer une fiche synthèse recruteur'
+        : 'Generate a recruiter brief',
+      timestamp: new Date(),
+    };
+    const nextMessages = [...messagesRef.current, userMessage];
+    messagesRef.current = nextMessages;
+    setMessages(nextMessages);
+
+    const wait = (milliseconds: number) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    try {
+      setBriefGenerationStep('preparing');
+      await wait(650);
+      if (briefGenerationRef.current !== operationId) return;
+      setBriefGenerationStep('organizing');
+      await wait(650);
+      if (briefGenerationRef.current !== operationId) return;
+      setBriefGenerationStep('finalizing');
+      await wait(450);
+      if (briefGenerationRef.current !== operationId) return;
+
+      const attachment = {
+        filename: generationLang === 'fr' ? 'fiche-synthese-recruteur.pdf' : 'recruiter-brief.pdf',
+        mimeType: 'application/pdf',
+        content: await createRecruiterBriefPdf(generationLang),
+        encoding: 'base64' as const,
+      };
+      const assistantMessage: Message = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: generationLang === 'fr'
+          ? 'Votre fiche de synthèse recruteur est prête. Vous pouvez la télécharger ci-dessous.'
+          : 'Your recruiter brief is ready. You can download it below.',
+        timestamp: new Date(),
+        attachment,
+      };
+      const completedMessages = [...messagesRef.current, assistantMessage];
+      messagesRef.current = completedMessages;
+      setMessages(completedMessages);
+    } catch {
+      if (briefGenerationRef.current === operationId) {
+        const assistantMessage: Message = {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: generationLang === 'fr'
+            ? 'La fiche n’a pas pu être créée. Veuillez réessayer.'
+            : 'The brief could not be created. Please try again.',
+          timestamp: new Date(),
+        };
+        const failedMessages = [...messagesRef.current, assistantMessage];
+        messagesRef.current = failedMessages;
+        setMessages(failedMessages);
+      }
+    } finally {
+      if (briefGenerationRef.current === operationId) {
+        setBriefGenerationStep(null);
+        busyRef.current = false;
+      }
+    }
+  }, [briefGenerationStep]);
+
   const retry = useCallback(() => {
     if (!retriableMessage || busyRef.current) return;
     setError(null);
@@ -248,6 +321,8 @@ export function useHermes({
   }, [retriableMessage, performRequest]);
 
   const clearChat = useCallback(() => {
+    briefGenerationRef.current += 1;
+    setBriefGenerationStep(null);
     abortRef.current?.abort();
     busyRef.current = false;
     const welcome = createWelcomeMessage(langRef.current);
@@ -285,6 +360,8 @@ export function useHermes({
     error,
     retriableMessage,
     pendingAction,
+    briefGenerationStep,
+    generateBrief,
     sendMessage,
     retry,
     clearChat,

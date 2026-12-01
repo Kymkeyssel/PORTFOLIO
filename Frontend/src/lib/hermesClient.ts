@@ -56,7 +56,10 @@ export async function resetHermesHistory(signal?: AbortSignal): Promise<void> {
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
   const headers: Record<string, string> = {};
-  if (anonKey) headers['Authorization'] = `Bearer ${anonKey}`;
+  if (anonKey) {
+    headers['apikey'] = anonKey;
+    headers['Authorization'] = `Bearer ${anonKey}`;
+  }
 
   const response = await fetch(`${supabaseUrl}/functions/v1/hermes`, {
     method: 'DELETE',
@@ -90,7 +93,10 @@ export async function streamHermesReply(
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (anonKey) headers['Authorization'] = `Bearer ${anonKey}`;
+    if (anonKey) {
+      headers['apikey'] = anonKey;
+      headers['Authorization'] = `Bearer ${anonKey}`;
+    }
 
     const response = await fetch(url, {
       method: 'POST',

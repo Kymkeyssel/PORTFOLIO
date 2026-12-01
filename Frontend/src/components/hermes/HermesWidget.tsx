@@ -6,7 +6,6 @@ import { HermesLauncher } from './HermesLauncher';
 import { HermesWindow } from './HermesWindow';
 import type { TabId, DomainId } from '@/data/portfolio';
 import type { HermesAction } from '@/types/hermes';
-import { openRecruiterBrief } from '@/lib/recruiterBrief';
 
 interface HermesWidgetProps {
   onNavigateTab: (tabId: TabId) => void;
@@ -41,7 +40,9 @@ export function HermesWidget({ onNavigateTab, onNavigateDomain }: HermesWidgetPr
     error,
     retriableMessage,
     pendingAction,
+    briefGenerationStep,
     sendMessage,
+    generateBrief,
     retry,
     clearChat,
     executeAction,
@@ -178,7 +179,8 @@ export function HermesWidget({ onNavigateTab, onNavigateDomain }: HermesWidgetPr
             onSend={sendMessage}
             onRetry={retry}
             onQuickAction={handleQuickAction}
-            onDownloadBrief={() => openRecruiterBrief(lang)}
+            onDownloadBrief={() => void generateBrief()}
+            briefGenerationStep={briefGenerationStep}
             onConfirmAction={confirmAction}
             onCancelAction={cancelAction}
           />

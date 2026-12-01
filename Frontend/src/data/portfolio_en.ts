@@ -230,14 +230,14 @@ export const PROFILE: Profile = {
   portrait: "/keyssel.png",
   email: "hello@keysselymele.studio",
   phone: "+237 683106556",
-  location: "Dakar, Senegal · Available for remote work",
+  location: "Yaoundé, Cameroon · Available for remote work",
   bio: "I design and build complete digital products — from logo to cloud deployment. Versatile, curious, and detail-obsessed.",
   resume: "A hybrid path between visual creation and engineering. I transform ideas into real, high-performance, and useful products.",
   links: {
     github: "https://github.com/keyssel-ymele",
     linkedin: "https://www.linkedin.com/in/keyssel-ymele",
   },
-  cvUrl: "/cv.pdf"
+  cvUrl: "/YMELE-KITIO-Keyssel-CV.pdf"
 };
 
 export const DOMAINS: Record<DomainId, DomainData> = {

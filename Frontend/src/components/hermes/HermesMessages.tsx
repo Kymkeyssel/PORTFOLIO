@@ -20,6 +20,7 @@ interface HermesMessagesProps {
   onRetry: () => void;
   onQuickAction: (action: HermesAction) => void;
   onDownloadBrief: () => void;
+  briefGenerationStep: 'preparing' | 'organizing' | 'finalizing' | null;
   onConfirmAction: () => void;
   onCancelAction: () => void;
 }
@@ -81,6 +82,7 @@ export function HermesMessages({
   onRetry,
   onQuickAction,
   onDownloadBrief,
+  briefGenerationStep,
   onConfirmAction,
   onCancelAction,
 }: HermesMessagesProps) {
@@ -89,7 +91,7 @@ export function HermesMessages({
   // Auto-scroll au bas lors de nouveaux messages ou d'une mise à jour du streaming.
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, streamingContent, isTyping]);
+  }, [messages, streamingContent, isTyping, briefGenerationStep]);
 
   const hasOnlyWelcome = messages.length === 1 && messages[0].id === 'welcome';
   const isStreaming = isTyping && streamingContent.length > 0;
@@ -97,7 +99,7 @@ export function HermesMessages({
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-white/15 scrollbar-track-transparent">
-      {hasOnlyWelcome ? (
+      {hasOnlyWelcome && !briefGenerationStep ? (
         <div className="flex flex-col items-center text-center mt-4">
           {/* Avatar HERMES géant d'accueil */}
           <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-cyan-400 p-[1px] flex items-center justify-center mb-4 shadow-[0_0_24px_rgba(168,85,247,0.2)]">
@@ -165,6 +167,48 @@ export function HermesMessages({
 
           {/* Indicateur de saisie (avant le premier mot du stream) */}
           {isTyping && !isStreaming && <HermesTyping />}
+          {briefGenerationStep && (
+            <motion.div
+              key={briefGenerationStep}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="mb-4 flex w-full justify-start"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="ml-10 w-[min(85%,300px)] rounded-2xl rounded-tl-sm border border-violet-300/15 bg-white/[0.06] p-4 shadow-lg backdrop-blur-xl">
+                <div className="flex items-center gap-3">
+                  <motion.span
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                    className="grid h-9 w-9 place-items-center rounded-xl bg-violet-300/10 text-violet-200"
+                  >
+                    <span className="text-lg">🧾</span>
+                  </motion.span>
+                  <div>
+                    <p className="text-[12px] font-semibold text-white/90">
+                      {lang === 'fr' ? 'Création de la fiche en cours…' : 'Creating your brief…'}
+                    </p>
+                    <p className="mt-1 text-[10px] text-white/55">
+                      {briefGenerationStep === 'preparing'
+                        ? (lang === 'fr' ? 'Préparation du profil' : 'Preparing the profile')
+                        : briefGenerationStep === 'organizing'
+                          ? (lang === 'fr' ? 'Sélection des compétences et projets' : 'Selecting skills and projects')
+                          : (lang === 'fr' ? 'Mise en forme du document' : 'Formatting the document')}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+                  <motion.div
+                    className="h-full rounded-full bg-gradient-to-r from-violet-400 to-cyan-300"
+                    initial={{ width: '12%' }}
+                    animate={{ width: briefGenerationStep === 'preparing' ? '35%' : briefGenerationStep === 'organizing' ? '68%' : '94%' }}
+                    transition={{ duration: 0.45 }}
+                  />
+                </div>
+              </div>
+            </motion.div>
+          )}
         </div>
       )}
 

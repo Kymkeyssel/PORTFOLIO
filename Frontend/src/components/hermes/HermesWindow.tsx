@@ -21,6 +21,7 @@ interface HermesWindowProps {
   onRetry: () => void;
   onQuickAction: (action: HermesAction) => void;
   onDownloadBrief: () => void;
+  briefGenerationStep: 'preparing' | 'organizing' | 'finalizing' | null;
   onConfirmAction: () => void;
   onCancelAction: () => void;
 }
@@ -41,6 +42,7 @@ export function HermesWindow({
   onRetry,
   onQuickAction,
   onDownloadBrief,
+  briefGenerationStep,
   onConfirmAction,
   onCancelAction,
 }: HermesWindowProps) {
@@ -101,12 +103,13 @@ export function HermesWindow({
           onRetry={onRetry}
           onQuickAction={onQuickAction}
           onDownloadBrief={onDownloadBrief}
+          briefGenerationStep={briefGenerationStep}
           onConfirmAction={onConfirmAction}
           onCancelAction={onCancelAction}
         />
 
         {/* Champ de saisie */}
-        <HermesInput onSend={onSend} disabled={isTyping} lang={lang} />
+        <HermesInput onSend={onSend} disabled={isTyping || briefGenerationStep !== null} lang={lang} />
 
         {/* Pied de page */}
         <HermesFooter lang={lang} />

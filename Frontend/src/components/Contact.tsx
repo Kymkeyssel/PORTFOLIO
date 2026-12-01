@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import emailjs from '@emailjs/browser';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   Mail, Phone, MapPin, Github, Linkedin, Send, CheckCircle2, ArrowRight, MessageCircle,
@@ -12,6 +11,8 @@ interface Props {
 
 export default function Contact({ onNavigate }: Props) {
   const [sent, setSent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
   const [contactMethod, setContactMethod] = useState<'email' | 'whatsapp'>('email');
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const { t, tData } = useLanguage();
@@ -38,23 +39,31 @@ export default function Contact({ onNavigate }: Props) {
         setForm({ name: '', email: '', phone: '', message: '' });
       }, 3000);
     } else {
+      setIsSending(true);
+      setSendError(false);
       try {
-        const res = await emailjs.send(
-          import.meta.env.VITE_EMAILJS_SERVICE_ID,
-          import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-          form,
-        );
-        if (res.status === 200 || res.status === 201 || res.status === 202) {
-          setSent(true);
-          setTimeout(() => {
-            setSent(false);
-            setForm({ name: '', email: '', phone: '', message: '' });
-          }, 4000);
-        } else {
-          window.location.href = `mailto:${tData.PROFILE.email}?subject=Contact depuis le portfolio&body=${encodeURIComponent(`De: ${form.name} (${form.email})\n\n${form.message}`)}`;
-        }
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'http://localhost:54321';
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+        const response = await fetch(`${supabaseUrl}/functions/v1/contact-email`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(anonKey ? { Authorization: `Bearer ${anonKey}`, apikey: anonKey } : {}),
+          },
+          body: JSON.stringify({ name: form.name, email: form.email, message: form.message }),
+        });
+
+        if (!response.ok) throw new Error('Contact email request failed.');
+
+        setSent(true);
+        setTimeout(() => {
+          setSent(false);
+          setForm({ name: '', email: '', phone: '', message: '' });
+        }, 4000);
       } catch {
-        window.location.href = `mailto:${tData.PROFILE.email}?subject=Contact depuis le portfolio&body=${encodeURIComponent(`De: ${form.name} (${form.email})\n\n${form.message}`)}`;
+        setSendError(true);
+      } finally {
+        setIsSending(false);
       }
     }
   };
@@ -206,6 +215,12 @@ export default function Contact({ onNavigate }: Props) {
                 )}
               </div>
 
+              {sendError && (
+                <p role="alert" className="text-sm text-rose-300">
+                  {t('contact_form_send_error')} <a className="underline underline-offset-2" href={`mailto:${tData.PROFILE.email}`}>{tData.PROFILE.email}</a>
+                </p>
+              )}
+
               {/* Message */}
               <div>
                 <label htmlFor="contact-message" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/50">
@@ -218,14 +233,14 @@ export default function Contact({ onNavigate }: Props) {
               </div>
 
               {/* Submit */}
-              <button type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-400 to-sky-400 px-5 py-3 text-sm font-semibold text-ink-950 shadow-glow transition hover:scale-[1.02]">
+              <button type="submit" disabled={isSending} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-400 to-sky-400 px-5 py-3 text-sm font-semibold text-ink-950 shadow-glow transition hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70">
                 {contactMethod === 'whatsapp' ? (
                   <>
                     <MessageCircle className="h-4 w-4" /> {t('contact_form_submit_whatsapp')}
                   </>
                 ) : (
                   <>
-                    <Send className="h-4 w-4" /> {t('contact_form_submit')}
+                    <Send className="h-4 w-4" /> {isSending ? t('contact_form_sending') : t('contact_form_submit')}
                   </>
                 )}
               </button>

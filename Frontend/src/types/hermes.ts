@@ -12,6 +12,12 @@ export interface Message {
   timestamp: Date;
   suggestions?: string[];
   action?: HermesAction;
+  attachment?: {
+    filename: string;
+    mimeType: string;
+    content: string;
+    encoding?: 'base64';
+  };
 }
 
 export interface HermesState {
