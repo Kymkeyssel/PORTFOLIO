@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/context/LanguageContext';
 import { useT } from './useT';
+import DomainMotif from './DomainMotif';
 
 // Staggered vertical offsets give the strip its irregular skyline.
 const OFFSETS = [0, 56, 16, 80, 28];
@@ -55,6 +56,7 @@ export default function Domains() {
                     className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                     style={{ background: `radial-gradient(120% 80% at 0% 100%, ${m.chip}33, transparent 60%)`, opacity: isOn ? 1 : undefined }}
                   />
+                  <DomainMotif id={m.id} color={m.chip} active={isOn} />
                   <Icon className="relative h-7 w-7" style={{ color: m.chip }} aria-hidden />
                   {isOn ? (
                     <motion.div
@@ -94,9 +96,10 @@ export default function Domains() {
             const Icon = m.icon;
             return (
               <li key={m.id} style={{ marginLeft: `${(i % 3) * 6}%` }}>
-                <Link to={`/expertises/${m.id}`} className="shard hairline flex items-center gap-4 p-5 [--cut:18px]">
-                  <Icon className="h-6 w-6 shrink-0" style={{ color: m.chip }} aria-hidden />
-                  <span>
+                <Link to={`/expertises/${m.id}`} className="shard hairline relative flex items-center gap-4 overflow-hidden p-5 [--cut:18px]">
+                  <DomainMotif id={m.id} color={m.chip} />
+                  <Icon className="relative h-6 w-6 shrink-0" style={{ color: m.chip }} aria-hidden />
+                  <span className="relative">
                     <span className="display block text-3xl text-bone">{m.label}</span>
                     <span className="text-sm text-bone/65">{m.tagline}</span>
                   </span>

@@ -283,7 +283,7 @@ Here are the facts about Keyssel YMELE (full name: YMELE KITIO Keyssel):
 - Role: Software engineering graduate (Ingénieur des Travaux Informatiques, IAI Cameroon) and Full-Stack Web Developer. Also does UI/UX, graphic design, DevOps and AI automation.
 - Location: Yaounde, Cameroon (available for remote work worldwide).
 - Bio: Curious and rigorous. Builds complete web applications: Symfony APIs, React interfaces, databases, AI integrations and deployment.
-- Contacts: Email (kymekeyss19@gmail.com), Phone and WhatsApp (+237 683106556), GitHub (Kymkeyssel). No LinkedIn profile yet.
+- Contacts: Email (kym-keyssel19@outlook.com), Phone and WhatsApp (+237 683106556), GitHub (Kymkeyssel). No LinkedIn profile yet.
 
 Domains & Skills:
 1. Full-Stack Web Development: React + Vite, JavaScript/TypeScript, HTML/CSS/Tailwind, Symfony / PHP 8 (REST APIs, Doctrine ORM), PostgreSQL / MariaDB, JWT authentication and RBAC, Git/GitHub, PHPUnit/Vitest.

@@ -3,6 +3,8 @@ export interface ProjectCopy {
   pitch: string;
   context: string;
   role: string[];
+  /** Who did what, for team projects (e.g. internships). */
+  team?: string;
   outcome: string;
 }
 
@@ -81,7 +83,7 @@ export const SHOWCASE: ShowcaseProject[] = [
       mobile: '/projects/az-pulse/mobile.webp',
     },
     fr: {
-      kind: 'Stage AZ Corporation, L3',
+      kind: 'Stage AZ Corporation, L3 · Développeur',
       pitch: 'Le système d’information interne d’AZ Corporation : CRM, projets, formation, documents et parc IT au même endroit.',
       context:
         'Chez AZ Corporation, prospects, projets, formations, documents et parc informatique étaient suivis dans des outils séparés.',
@@ -92,10 +94,11 @@ export const SHOWCASE: ShowcaseProject[] = [
         'Service IA FastAPI avec 5 agents spécialisés, appelé par l’API Symfony',
         'Conteneurs PostgreSQL, Redis, Mercure, n8n et guide de déploiement',
       ],
+      team: 'Projet d’entreprise : la direction de projet, le cahier des charges et la validation étaient assurés par l’équipe d’AZ Corporation. Mon rôle : développeur.',
       outcome: 'MVP en cours : gestion des accès, CRM et tableaux de bord multi-rôles livrés.',
     },
     en: {
-      kind: 'AZ Corporation internship, Bachelor year',
+      kind: 'AZ Corporation internship, Bachelor year · Developer',
       pitch: 'AZ Corporation’s internal information system: CRM, projects, training, documents and IT assets in one place.',
       context:
         'At AZ Corporation, leads, projects, training, documents and IT equipment were tracked in separate tools.',
@@ -106,6 +109,7 @@ export const SHOWCASE: ShowcaseProject[] = [
         'FastAPI AI service with 5 specialized agents, called by the Symfony API',
         'PostgreSQL, Redis, Mercure and n8n containers plus a deployment guide',
       ],
+      team: 'Company project: project management, specifications and sign-off were handled by AZ Corporation’s team. My role: developer.',
       outcome: 'MVP in progress: access management, CRM and multi-role dashboards delivered.',
     },
   },
@@ -122,7 +126,7 @@ export const SHOWCASE: ShowcaseProject[] = [
       mobile: '/projects/orienta/mobile.webp',
     },
     fr: {
-      kind: 'Stage AZ Corporation, DTS',
+      kind: 'Stage AZ Corporation, DTS · Développeur',
       pitch: 'Aider élèves et parents à choisir le bon parcours grâce à un quiz et un conseiller IA.',
       context: 'Les apprenants d’AZ Corporation et leurs parents manquaient d’un outil pour choisir un parcours adapté.',
       role: [
@@ -130,10 +134,11 @@ export const SHOWCASE: ShowcaseProject[] = [
         'Prise de rendez-vous, messagerie et 4 tableaux de bord',
         'Conseiller IA n8n alimenté par les réponses au quiz, échanges sécurisés par JWT',
       ],
+      team: 'Projet d’entreprise : la direction de projet, le cahier des charges et la validation étaient assurés par l’équipe d’AZ Corporation. Mon rôle : développeur.',
       outcome: 'Projet de fin de DTS : des parcours personnalisés générés à partir des réponses.',
     },
     en: {
-      kind: 'AZ Corporation internship, DTS',
+      kind: 'AZ Corporation internship, DTS · Developer',
       pitch: 'Helping students and parents choose the right study path with a quiz and an AI advisor.',
       context: 'AZ Corporation’s learners and their parents lacked a tool to choose the right study path.',
       role: [
@@ -141,6 +146,7 @@ export const SHOWCASE: ShowcaseProject[] = [
         'Appointment booking, messaging and 4 dashboards',
         'n8n AI advisor fed by quiz answers, JWT-secured exchanges',
       ],
+      team: 'Company project: project management, specifications and sign-off were handled by AZ Corporation’s team. My role: developer.',
       outcome: 'Final DTS project: personalized paths generated from the answers.',
     },
   },

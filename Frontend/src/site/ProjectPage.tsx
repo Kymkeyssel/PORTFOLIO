@@ -59,7 +59,12 @@ export default function ProjectPage() {
             <p className="mt-4 text-lg leading-relaxed text-bone/80">{c.context}</p>
           </section>
           <section className="shard hairline p-8 [--cut:28px] lg:col-span-6 lg:col-start-7 lg:mt-24">
-            <h2 className="display text-4xl text-bone">{tr('Ce que j’ai fait', 'What I did')}</h2>
+            <h2 className="display text-4xl text-bone">{tr('Ce que j’ai développé', 'What I built')}</h2>
+            {c.team && (
+              <p className="mt-4 border-l-2 pl-4 text-sm leading-relaxed text-bone/70" style={{ borderColor: p.accent }}>
+                {c.team}
+              </p>
+            )}
             <ul className="mt-4 space-y-3 text-lg text-bone/80">
               {c.role.map((r) => (
                 <li key={r} className="flex gap-3">

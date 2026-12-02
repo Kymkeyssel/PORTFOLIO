@@ -1,0 +1,12 @@
+# Secrets des Edge Functions (clé Resend, etc.) : ne jamais commiter
+Frontend/supabase/functions/.env
+Frontend/supabase/.env
+# Cache local de la CLI Supabase
+Frontend/supabase/.temp/
+# Variables d'environnement locales
+.env
+.env.*
+!.env.example
+# Outils locaux
+.claude/
+refonte/
