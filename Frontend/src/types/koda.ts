@@ -1,6 +1,6 @@
 export type MessageRole = 'user' | 'assistant' | 'system';
 
-export interface HermesAction {
+export interface KodaAction {
   type: 'navigate_tab' | 'navigate_domain' | 'contact_form' | 'download_cv';
   payload?: string; // e.g. tabId ('home' | 'about' | 'profiles' | 'contact') or domainId
 }
@@ -11,7 +11,7 @@ export interface Message {
   content: string;
   timestamp: Date;
   suggestions?: string[];
-  action?: HermesAction;
+  action?: KodaAction;
   attachment?: {
     filename: string;
     mimeType: string;
@@ -20,7 +20,7 @@ export interface Message {
   };
 }
 
-export interface HermesState {
+export interface KodaState {
   isOpen: boolean;
   messages: Message[];
   isTyping: boolean;

@@ -1,7 +1,10 @@
 project_id = "rmscgxdndfeoezythcwt"
 
-[functions.hermes]
+[functions.koda]
 verify_jwt = false
 
 [functions.contact-email]
+verify_jwt = false
+
+[functions.telegram-koda]
 verify_jwt = false

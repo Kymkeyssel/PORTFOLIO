@@ -10,3 +10,6 @@ Frontend/supabase/.temp/
 # Outils locaux
 .claude/
 refonte/
+
+# Documentation privée (guide KODA)
+Documentation/

@@ -8,7 +8,7 @@ import { fileURLToPath, URL } from 'node:url';
 const ROUTES = [
   '/', '/expertises', '/a-propos', '/contact',
   ...['dev', 'design', 'uiux', 'devops', 'ai'].map((d) => `/expertises/${d}`),
-  ...['one4all-connect', 'az-pulse', 'az-orienta-ai', 'la-mej', 'ecoair', 'portfolio-hermes', 'identites-visuelles'].map(
+  ...['one4all-connect', 'az-pulse', 'az-orienta-ai', 'la-mej', 'ecoair', 'portfolio-koda', 'identites-visuelles'].map(
     (s) => `/projets/${s}`
   ),
 ];

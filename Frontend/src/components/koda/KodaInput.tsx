@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { SpectrumVisualizer } from './SpectrumVisualizer';
 
-interface HermesInputProps {
+interface KodaInputProps {
   onSend: (text: string) => void;
   disabled: boolean;
   lang: 'fr' | 'en';
@@ -25,7 +25,7 @@ function formatElapsed(totalSeconds: number): string {
   return `${minutes}:${seconds}`;
 }
 
-export function HermesInput({ onSend, disabled, lang }: HermesInputProps) {
+export function KodaInput({ onSend, disabled, lang }: KodaInputProps) {
   const [value, setValue] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
@@ -162,8 +162,8 @@ export function HermesInput({ onSend, disabled, lang }: HermesInputProps) {
           onKeyDown={handleKeyDown}
           placeholder={
             lang === 'fr'
-              ? 'Posez une question à Kym...'
-              : 'Ask Kym a question...'
+              ? 'Posez une question à KODA...'
+              : 'Ask KODA a question...'
           }
           disabled={disabled}
           rows={1}

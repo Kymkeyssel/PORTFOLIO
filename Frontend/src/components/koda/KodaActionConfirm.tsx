@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 import { MousePointerClick } from 'lucide-react';
-import type { HermesAction } from '@/types/hermes';
+import type { KodaAction } from '@/types/koda';
 
-interface HermesActionConfirmProps {
-  action: HermesAction;
+interface KodaActionConfirmProps {
+  action: KodaAction;
   lang: 'fr' | 'en';
   onConfirm: () => void;
   onCancel: () => void;
@@ -24,7 +24,7 @@ const DOMAIN_LABELS: Record<string, { fr: string; en: string }> = {
   ai: { fr: 'IA & Automatisation', en: 'AI & Automation' },
 };
 
-function describeAction(action: HermesAction, lang: 'fr' | 'en'): string {
+function describeAction(action: KodaAction, lang: 'fr' | 'en'): string {
   switch (action.type) {
     case 'navigate_tab': {
       const label = TAB_LABELS[action.payload ?? '']?.[lang] ?? action.payload;
@@ -51,12 +51,12 @@ function describeAction(action: HermesAction, lang: 'fr' | 'en'): string {
   }
 }
 
-export function HermesActionConfirm({
+export function KodaActionConfirm({
   action,
   lang,
   onConfirm,
   onCancel,
-}: HermesActionConfirmProps) {
+}: KodaActionConfirmProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
-import { QUICK_CARDS, type QuickCard } from '@/data/hermesSuggestions';
+import { QUICK_CARDS, type QuickCard } from '@/data/kodaSuggestions';
 
 // --- INLINE SUGGESTIONS (SMALL CHIPS UNDER RESPONSES) ---
-interface HermesSuggestionsProps {
+interface KodaSuggestionsProps {
   suggestions: string[];
   onSelect: (suggestion: string) => void;
 }
 
-export function HermesSuggestions({ suggestions, onSelect }: HermesSuggestionsProps) {
+export function KodaSuggestions({ suggestions, onSelect }: KodaSuggestionsProps) {
   if (!suggestions || suggestions.length === 0) return null;
 
   return (
@@ -33,13 +33,13 @@ export function HermesSuggestions({ suggestions, onSelect }: HermesSuggestionsPr
 }
 
 // --- QUICK START CARDS (5 LARGE CARDS ON CHAT INITIALIZATION) ---
-interface HermesQuickCardsProps {
+interface KodaQuickCardsProps {
   lang: 'fr' | 'en';
   onCardClick: (action: QuickCard['action']) => void;
   onDownloadBrief: () => void;
 }
 
-export function HermesQuickCards({ lang, onCardClick, onDownloadBrief }: HermesQuickCardsProps) {
+export function KodaQuickCards({ lang, onCardClick, onDownloadBrief }: KodaQuickCardsProps) {
   const cards = QUICK_CARDS[lang] || QUICK_CARDS.fr;
 
   return (

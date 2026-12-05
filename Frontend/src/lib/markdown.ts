@@ -7,6 +7,20 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+// Seuls ces domaines deviennent cliquables ; tout autre lien reste du texte brut.
+const ALLOWED_HOSTS = [
+  'keysselymele.com', 'lamej-cm.org', 'ecoair-cm.org',
+  'linkedin.com', 'github.com', 'wa.me',
+];
+function isAllowedUrl(raw: string): boolean {
+  try {
+    const host = new URL(raw.replace(/&amp;/g, '&')).hostname.replace(/^www\./, '');
+    return ALLOWED_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
 const LINK_CLASS =
   'text-cyan-400 underline underline-offset-2 hover:text-cyan-300';
 
@@ -21,6 +35,7 @@ export function parseMarkdown(text: string): string {
   // Placeholders pour les liens générés (évite le double encodage).
   const links: string[] = [];
   const storeLink = (href: string, label: string) => {
+    if (!isAllowedUrl(href)) return label === href ? href : `${label} (${href})`;
     links.push(
       `<a href="${href}" target="_blank" rel="noopener noreferrer" class="${LINK_CLASS}">${label}</a>`
     );

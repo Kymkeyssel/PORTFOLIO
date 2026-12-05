@@ -1,15 +1,15 @@
 import { Minus, X, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { KymAvatar } from './KymAvatar';
+import { KodaAvatar } from './KodaAvatar';
 
-interface HermesHeaderProps {
+interface KodaHeaderProps {
   onClose: () => void;
   onMinimize: () => void;
   onClear: () => void;
   lang: 'fr' | 'en';
 }
 
-export function HermesHeader({ onClose, onMinimize, onClear, lang }: HermesHeaderProps) {
+export function KodaHeader({ onClose, onMinimize, onClear, lang }: KodaHeaderProps) {
   return (
     <div
       className="flex items-center justify-between px-5 py-4 select-none flex-shrink-0"
@@ -29,7 +29,7 @@ export function HermesHeader({ onClose, onMinimize, onClear, lang }: HermesHeade
             boxShadow: '0 0 20px rgba(168,85,247,0.3)',
           }}
         >
-          <KymAvatar className="h-full w-full" />
+          <KodaAvatar className="h-full w-full" />
           {/* Point de statut en ligne */}
           <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -39,11 +39,11 @@ export function HermesHeader({ onClose, onMinimize, onClear, lang }: HermesHeade
 
         {/* Nom & statut */}
         <div className="flex flex-col gap-0.5">
-          <span className="font-kym-signature text-2xl text-white leading-none">
-            Kym
+          <span className="display text-2xl text-white leading-none">
+            KODA
           </span>
           <span className="text-[10px] text-emerald-400 font-medium leading-none">
-            {lang === 'fr' ? '● Assistante IA · En ligne' : '● AI Assistant · Online'}
+            {lang === 'fr' ? '● Keyssel’s On-Demand Assistant · En ligne' : '● Keyssel’s On-Demand Assistant · Online'}
           </span>
         </div>
       </div>

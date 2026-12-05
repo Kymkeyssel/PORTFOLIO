@@ -1,20 +1,20 @@
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { KodaMark } from './KodaAvatar';
 
-interface HermesLauncherProps {
+interface KodaLauncherProps {
   onClick: () => void;
   isOpen: boolean;
   hasUnread: boolean;
 }
 
-export function HermesLauncher({ onClick, isOpen, hasUnread }: HermesLauncherProps) {
+export function KodaLauncher({ onClick, isOpen, hasUnread }: KodaLauncherProps) {
   if (isOpen) return null;
 
   return (
     <motion.button
       onClick={onClick}
       className="fixed bottom-6 right-6 w-[72px] h-[72px] rounded-full z-50 flex items-center justify-center cursor-pointer shadow-glass select-none focus:outline-none focus:ring-2 focus:ring-purple-500/40"
-      aria-label="Ouvrir l'assistante Kym"
+      aria-label="Ouvrir l'assistant KODA"
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       initial={{ scale: 0, rotate: -45, y: 50 }}
@@ -56,7 +56,7 @@ export function HermesLauncher({ onClick, isOpen, hasUnread }: HermesLauncherPro
 
       {/* Sparkles Icon */}
       <div className="relative z-10 text-white flex items-center justify-center">
-        <Sparkles className="w-8 h-8 drop-shadow-[0_2px_8px_rgba(255,255,255,0.4)]" />
+        <KodaMark className="h-9 w-9 drop-shadow-[0_2px_8px_rgba(255,255,255,0.35)]" />
       </div>
 
       {/* Notification badge */}

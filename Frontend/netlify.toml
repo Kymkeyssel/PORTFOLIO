@@ -1,0 +1,28 @@
+# Netlify : dans les réglages du site, mettre « Base directory » = Frontend.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Application React à une seule page : toutes les routes renvoient index.html
+# (les vrais fichiers comme /sitemap.xml, /robots.txt ou les images restent servis normalement).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), geolocation=(), microphone=(self)"
+
+# Les fichiers générés par Vite ont un nom unique : on peut les mettre en cache longtemps.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

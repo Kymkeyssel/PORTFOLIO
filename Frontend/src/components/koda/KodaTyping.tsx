@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
-import { KymAvatar } from './KymAvatar';
+import { KodaAvatar } from './KodaAvatar';
 
-export function HermesTyping() {
+export function KodaTyping() {
   const dotVariants = {
     animate: {
       y: [0, -5, 0],
@@ -21,7 +21,7 @@ export function HermesTyping() {
       <div className="flex gap-2.5 max-w-[85%] flex-row">
         {/* Avatar */}
         <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-cyan-400 p-[1px] flex items-center justify-center self-end mb-1 shadow-sm">
-          <KymAvatar className="h-full w-full" />
+          <KodaAvatar className="h-full w-full" />
         </div>
 
         {/* Bubble de saisie */}

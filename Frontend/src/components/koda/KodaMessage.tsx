@@ -1,14 +1,14 @@
 import { motion } from 'framer-motion';
 import { Download, FileText } from 'lucide-react';
-import type { Message } from '@/types/hermes';
+import type { Message } from '@/types/koda';
 import { parseMarkdown } from '@/lib/markdown';
-import { KymAvatar } from './KymAvatar';
+import { KodaAvatar } from './KodaAvatar';
 
-interface HermesMessageProps {
+interface KodaMessageProps {
   message: Message;
 }
 
-export function HermesMessage({ message }: HermesMessageProps) {
+export function KodaMessage({ message }: KodaMessageProps) {
   const isUser = message.role === 'user';
 
   const downloadAttachment = () => {
@@ -41,10 +41,10 @@ export function HermesMessage({ message }: HermesMessageProps) {
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
       <div className={`flex w-fit max-w-[78%] min-w-0 gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
-        {/* Avatar de HERMES */}
+        {/* Avatar de KODA */}
         {!isUser && (
           <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-cyan-400 p-[1px] flex items-center justify-center self-end mb-1 shadow-sm">
-            <KymAvatar className="h-full w-full" />
+            <KodaAvatar className="h-full w-full" />
           </div>
         )}
 

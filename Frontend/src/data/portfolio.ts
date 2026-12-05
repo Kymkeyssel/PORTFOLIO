@@ -237,7 +237,7 @@ export const PROFILE: Profile = {
   resume: "Trois passages chez AZ Corporation, un projet personnel mûri pendant trois ans et deux sites clients en ligne : je transforme des besoins réels en produits qui fonctionnent.",
   links: {
     github: "https://github.com/Kymkeyssel",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/keyssel-ymele-kitio-805a0a453/",
     upwork: "",
     fiverr: "",
     behance: "",
@@ -759,10 +759,10 @@ export const DOMAINS: Record<DomainId, DomainData> = {
         tags: ["n8n", "Chat IA", "JWT"]
       },
       {
-        title: "Hermes — l'assistant de ce portfolio",
+        title: "KODA — l'assistant de ce portfolio",
         emoji: "🤖",
         kind: "Projet personnel",
-        context: "Les recruteurs ont peu de temps pour explorer un portfolio.",
+        context: "KODA, pour Keyssel's On-Demand Assistant. Les recruteurs ont peu de temps pour explorer un portfolio.",
         approach: "Gemini via une Supabase Edge Function : réponses en streaming, sorties JSON structurées, actions de navigation confirmées par le visiteur, limitation de débit et historique en base.",
         results: "Un assistant qui présente mon profil et guide le visiteur à toute heure.",
         tags: ["Gemini", "Supabase", "Streaming"]

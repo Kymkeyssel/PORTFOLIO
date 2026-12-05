@@ -21,9 +21,9 @@ describe('parseMarkdown', () => {
   });
 
   it('converts bare URLs into clickable links with noopener', () => {
-    const html = parseMarkdown('voir https://example.com/page?x=1&y=2 merci');
+    const html = parseMarkdown('voir https://lamej-cm.org/page?x=1&y=2 merci');
     expect(html).toContain(
-      '<a href="https://example.com/page?x=1&amp;y=2" target="_blank" rel="noopener noreferrer"'
+      '<a href="https://lamej-cm.org/page?x=1&amp;y=2" target="_blank" rel="noopener noreferrer"'
     );
   });
 
@@ -36,7 +36,7 @@ describe('parseMarkdown', () => {
   });
 
   it('does not double-wrap URLs already converted', () => {
-    const html = parseMarkdown('[a](http://x.com) et http://x.com');
+    const html = parseMarkdown('[a](http://github.com) et http://github.com');
     const anchors = html.match(/<a /g);
     expect(anchors).toHaveLength(2);
   });
@@ -60,5 +60,9 @@ describe('parseMarkdown', () => {
 
   it('joins lines with <br />', () => {
     expect(parseMarkdown('ligne 1\nligne 2')).toContain('ligne 1<br />ligne 2');
+  });
+  it('leaves links to non-allow-listed domains as plain text', () => {
+    const html = parseMarkdown('[clic](https://evil.example/x) et https://evil.example/y');
+    expect(html).not.toContain('<a ');
   });
 });

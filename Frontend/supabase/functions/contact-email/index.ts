@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
+import postgres from "npm:postgres@3.4.5"
 
 // Contact form → Resend (https://resend.com).
 // Secrets (Supabase dashboard > Edge Functions > Secrets, or `supabase secrets set`):
@@ -17,6 +18,34 @@ const RESEND_FROM_EMAIL = Deno.env.get('RESEND_FROM_EMAIL') || 'Portfolio <onboa
 const CONTACT_TO_EMAIL = Deno.env.get('CONTACT_TO_EMAIL')
 const MAX_BODY_BYTES = 16_000
 const RATE_LIMIT = { windowMs: 10 * 60_000, max: 5 }
+const DB_URL = Deno.env.get('SUPABASE_DB_URL')
+const db = DB_URL ? postgres(DB_URL, { max: 1, connect_timeout: 10 }) : null
+
+// IP fiable : jamais la premiere valeur de x-forwarded-for (falsifiable par le client).
+function clientIp(req: Request): string {
+  const cf = req.headers.get('cf-connecting-ip')?.trim()
+  if (cf) return cf
+  const parts = (req.headers.get('x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean)
+  return parts[parts.length - 1] || 'unknown'
+}
+
+// Limite persistante (survit aux redemarrages) : par IP (5 / 10 min) et globale (30 / heure).
+async function persistentLimited(key: string, windowSec: number, max: number): Promise<boolean> {
+  if (!db) return false
+  try {
+    const rows = await db`
+      insert into public.rate_limits (key, window_started_at, request_count)
+      values (${key}, now(), 1)
+      on conflict (key) do update set
+        window_started_at = case when public.rate_limits.window_started_at <= now() - make_interval(secs => ${windowSec}) then now() else public.rate_limits.window_started_at end,
+        request_count = case when public.rate_limits.window_started_at <= now() - make_interval(secs => ${windowSec}) then 1 else public.rate_limits.request_count + 1 end
+      returning request_count`
+    return Number(rows[0]?.request_count ?? 0) > max
+  } catch {
+    return false
+  }
+}
+
 const rateMap = new Map<string, { count: number; resetAt: number }>()
 
 setInterval(() => {
@@ -92,7 +121,7 @@ serve(async (req: Request) => {
     return jsonResponse({ error: 'Request too large.' }, 413, headers)
   }
 
-  let payload: { name?: unknown; email?: unknown; message?: unknown }
+  let payload: { name?: unknown; email?: unknown; message?: unknown; website?: unknown }
   try {
     const raw = await req.text()
     if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
@@ -101,6 +130,12 @@ serve(async (req: Request) => {
     payload = JSON.parse(raw)
   } catch {
     return jsonResponse({ error: 'Invalid request.' }, 400, headers)
+  }
+
+  // Champ piege (honeypot) : invisible pour un humain, rempli par les robots.
+  // On repond "ok" sans rien envoyer pour ne pas leur donner d'indice.
+  if (typeof payload.website === 'string' && payload.website.trim() !== '') {
+    return jsonResponse({ ok: 'Message sent.' }, 200, headers)
   }
 
   const name = typeof payload.name === 'string' ? payload.name.trim() : ''
@@ -112,10 +147,12 @@ serve(async (req: Request) => {
     return jsonResponse({ error: 'Please check the form fields and try again.' }, 400, headers)
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-    || req.headers.get('cf-connecting-ip')
-    || 'unknown'
-  if (isRateLimited(ip)) {
+  const ip = clientIp(req)
+  if (
+    isRateLimited(ip) ||
+    await persistentLimited(`contact:${ip}`, 600, 5) ||
+    await persistentLimited('contact:global', 3600, 30)
+  ) {
     return jsonResponse({ error: 'Too many requests. Please try again later.' }, 429, headers)
   }
 

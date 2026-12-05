@@ -1,28 +1,28 @@
-import type { HermesAction } from '@/types/hermes';
+import type { KodaAction } from '@/types/koda';
 
-export interface HermesHistoryMessage {
+export interface KodaHistoryMessage {
   role: 'user' | 'assistant';
   content: string;
 }
 
-export interface HermesStreamHandlers {
+export interface KodaStreamHandlers {
   onDelta: (text: string) => void;
-  onDone: (reply: string, suggestions: string[], action: HermesAction | null) => void;
+  onDone: (reply: string, suggestions: string[], action: KodaAction | null) => void;
 }
 
-export class HermesApiError extends Error {
+export class KodaApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
     super(message);
-    this.name = 'HermesApiError';
+    this.name = 'KodaApiError';
     this.status = status;
   }
 }
 
-export class HermesTimeoutError extends Error {
+export class KodaTimeoutError extends Error {
   constructor() {
     super('Le temps de réponse a été dépassé. Veuillez réessayer.');
-    this.name = 'HermesTimeoutError';
+    this.name = 'KodaTimeoutError';
   }
 }
 
@@ -39,7 +39,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     return await Promise.race([
       promise,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new HermesTimeoutError()), ms);
+        timer = setTimeout(() => reject(new KodaTimeoutError()), ms);
       }),
     ]);
   } finally {
@@ -51,7 +51,7 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  * Réinitialise l'historique de la conversation courante côté serveur (base de données).
  * Chaque ouverture du chat repart donc d'une page blanche.
  */
-export async function resetHermesHistory(signal?: AbortSignal): Promise<void> {
+export async function resetKodaHistory(signal?: AbortSignal): Promise<void> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'http://localhost:54321';
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -61,13 +61,13 @@ export async function resetHermesHistory(signal?: AbortSignal): Promise<void> {
     headers['Authorization'] = `Bearer ${anonKey}`;
   }
 
-  const response = await fetch(`${supabaseUrl}/functions/v1/hermes`, {
+  const response = await fetch(`${supabaseUrl}/functions/v1/koda`, {
     method: 'DELETE',
     headers,
     signal,
   });
   if (!response.ok) {
-    throw new HermesApiError(
+    throw new KodaApiError(
       response.status,
       'Échec de la réinitialisation de l\u2019historique.'
     );
@@ -75,18 +75,18 @@ export async function resetHermesHistory(signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Envoie l'historique à la Edge Function HERMES et lit la réponse en streaming (SSE).
+ * Envoie l'historique à la Edge Function KODA et lit la réponse en streaming (SSE).
  * - Retry avec backoff sur erreurs réseau / 5xx / timeout.
  * - Lève l'AbortError si l'appelant abandonne (AbortController).
  */
-export async function streamHermesReply(
-  history: HermesHistoryMessage[],
+export async function streamKodaReply(
+  history: KodaHistoryMessage[],
   lang: 'fr' | 'en',
-  handlers: HermesStreamHandlers,
+  handlers: KodaStreamHandlers,
   signal: AbortSignal
 ): Promise<void> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'http://localhost:54321';
-  const url = `${supabaseUrl}/functions/v1/hermes`;
+  const url = `${supabaseUrl}/functions/v1/koda`;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
   const attempt = async (): Promise<void> => {
@@ -113,7 +113,7 @@ export async function streamHermesReply(
       } catch {
         // corps illisible, on garde le message générique
       }
-      throw new HermesApiError(response.status, message);
+      throw new KodaApiError(response.status, message);
     }
 
     if (!response.body) throw new Error('Réponse sans flux.');
@@ -155,7 +155,7 @@ export async function streamHermesReply(
             Array.isArray(event.suggestions)
               ? event.suggestions.filter((s): s is string => typeof s === 'string')
               : [],
-            (event.action as HermesAction) ?? null
+            (event.action as KodaAction) ?? null
           );
           return;
         } else if (event.type === 'error') {
@@ -177,7 +177,7 @@ export async function streamHermesReply(
       // Ne jamais réessayer sur une annulation volontaire (AbortError).
       if (err instanceof DOMException && err.name === 'AbortError') throw err;
       // Erreurs définitives (client) : pas de retry.
-      if (err instanceof HermesApiError) {
+      if (err instanceof KodaApiError) {
         if (err.status === 400 || err.status === 401 || err.status === 404 || err.status === 413) {
           throw err;
         }

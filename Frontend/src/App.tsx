@@ -4,10 +4,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Background from '@/components/Background';
 import About from '@/components/About';
 import Contact from '@/components/Contact';
-import { HermesWidget } from '@/components/hermes';
+import { KodaWidget } from '@/components/koda';
 import { useLanguage } from '@/context/LanguageContext';
 import type { DomainId, TabId } from '@/data/portfolio';
 import SiteNav from '@/site/SiteNav';
+import Seo from '@/site/Seo';
 import SiteFooter from '@/site/SiteFooter';
 import HomePage from '@/site/HomePage';
 import ProjectPage from '@/site/ProjectPage';
@@ -82,6 +83,7 @@ export default function App() {
         {lang === 'fr' ? 'Aller au contenu' : 'Skip to content'}
       </a>
       <Background glow={glow} accent={accent} splineUrl={SPLINE_HOME} />
+      <Seo />
       <SiteNav />
 
       <AnimatePresence mode="wait">
@@ -97,7 +99,7 @@ export default function App() {
       </AnimatePresence>
 
       <SiteFooter />
-      <HermesWidget onNavigateTab={goTab} onNavigateDomain={goDomain} />
+      <KodaWidget onNavigateTab={goTab} onNavigateDomain={goDomain} />
     </div>
   );
 }

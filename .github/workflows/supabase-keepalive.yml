@@ -1,5 +1,5 @@
 # Free Supabase projects are paused after about a week without activity, which
-# takes Hermes offline. This pings the database every 3 days to keep it awake.
+# takes KODA offline. This pings the database every 3 days to keep it awake.
 name: Supabase keep-alive
 
 on:

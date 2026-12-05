@@ -237,7 +237,7 @@ export const PROFILE: Profile = {
   resume: "Three stints at AZ Corporation, a personal project matured over three years and two live client websites: I turn real needs into products that work.",
   links: {
     github: "https://github.com/Kymkeyssel",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/keyssel-ymele-kitio-805a0a453/",
     upwork: "",
     fiverr: "",
     behance: "",
@@ -759,10 +759,10 @@ export const DOMAINS: Record<DomainId, DomainData> = {
         tags: ["n8n", "AI chat", "JWT"]
       },
       {
-        title: "Hermes — this portfolio's assistant",
+        title: "KODA — this portfolio's assistant",
         emoji: "🤖",
         kind: "Personal project",
-        context: "Recruiters have little time to explore a portfolio.",
+        context: "KODA stands for Keyssel's On-Demand Assistant. Recruiters have little time to explore a portfolio.",
         approach: "Gemini through a Supabase Edge Function: streamed answers, structured JSON output, navigation actions confirmed by the visitor, rate limiting and stored history.",
         results: "An assistant that presents my profile and guides visitors at any hour.",
         tags: ["Gemini", "Supabase", "Streaming"]

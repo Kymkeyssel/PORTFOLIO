@@ -1,32 +1,32 @@
 import { motion } from 'framer-motion';
-import { HermesHeader } from './HermesHeader';
-import { HermesMessages } from './HermesMessages';
-import { HermesInput } from './HermesInput';
-import { HermesFooter } from './HermesFooter';
-import type { Message, HermesAction } from '@/types/hermes';
+import { KodaHeader } from './KodaHeader';
+import { KodaMessages } from './KodaMessages';
+import { KodaInput } from './KodaInput';
+import { KodaFooter } from './KodaFooter';
+import type { Message, KodaAction } from '@/types/koda';
 
-interface HermesWindowProps {
+interface KodaWindowProps {
   isOpen: boolean;
   messages: Message[];
   streamingContent: string;
   isTyping: boolean;
   error: string | null;
   retriableMessage: string | null;
-  pendingAction: HermesAction | null;
+  pendingAction: KodaAction | null;
   lang: 'fr' | 'en';
   onClose: () => void;
   onMinimize: () => void;
   onClear: () => void;
   onSend: (text: string) => void;
   onRetry: () => void;
-  onQuickAction: (action: HermesAction) => void;
+  onQuickAction: (action: KodaAction) => void;
   onDownloadBrief: () => void;
   briefGenerationStep: 'preparing' | 'organizing' | 'finalizing' | null;
   onConfirmAction: () => void;
   onCancelAction: () => void;
 }
 
-export function HermesWindow({
+export function KodaWindow({
   isOpen,
   messages,
   streamingContent,
@@ -45,7 +45,7 @@ export function HermesWindow({
   briefGenerationStep,
   onConfirmAction,
   onCancelAction,
-}: HermesWindowProps) {
+}: KodaWindowProps) {
   if (!isOpen) return null;
 
   return (
@@ -57,7 +57,7 @@ export function HermesWindow({
       className="fixed bottom-24 right-3 z-50 overflow-hidden rounded-3xl sm:right-6 sm:rounded-[32px]"
       role="dialog"
       aria-modal="false"
-      aria-label={lang === 'fr' ? 'Assistante Kym' : 'Kym assistant'}
+      aria-label={lang === 'fr' ? 'Assistant KODA' : 'KODA assistant'}
       style={{
         width: 'min(calc(100vw - 32px), 420px)',
         height: 'min(calc(100dvh - 128px), 660px)',
@@ -83,7 +83,7 @@ export function HermesWindow({
       {/* Contenu principal — empilé en colonne, prend toute la hauteur */}
       <div className="relative flex flex-col w-full h-full" style={{ zIndex: 1 }}>
         {/* En-tête */}
-        <HermesHeader
+        <KodaHeader
           onClose={onClose}
           onMinimize={onMinimize}
           onClear={onClear}
@@ -91,7 +91,7 @@ export function HermesWindow({
         />
 
         {/* Zone de messages */}
-        <HermesMessages
+        <KodaMessages
           messages={messages}
           streamingContent={streamingContent}
           isTyping={isTyping}
@@ -109,10 +109,10 @@ export function HermesWindow({
         />
 
         {/* Champ de saisie */}
-        <HermesInput onSend={onSend} disabled={isTyping || briefGenerationStep !== null} lang={lang} />
+        <KodaInput onSend={onSend} disabled={isTyping || briefGenerationStep !== null} lang={lang} />
 
         {/* Pied de page */}
-        <HermesFooter lang={lang} />
+        <KodaFooter lang={lang} />
       </div>
     </motion.div>
   );

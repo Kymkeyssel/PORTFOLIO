@@ -16,6 +16,7 @@ export default function Contact({ onNavigate }: Props) {
   const [sendError, setSendError] = useState(false);
   const [contactMethod, setContactMethod] = useState<'email' | 'whatsapp'>('email');
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [honeypot, setHoneypot] = useState('');
   const { t, tData } = useLanguage();
 
   const formatPhone = (phone: string) => phone.replace(/\s+/g, '').replace(/[^+\d]/g, '');
@@ -51,7 +52,7 @@ export default function Contact({ onNavigate }: Props) {
             'Content-Type': 'application/json',
             ...(anonKey ? { Authorization: `Bearer ${anonKey}`, apikey: anonKey } : {}),
           },
-          body: JSON.stringify({ name: form.name, email: form.email, message: form.message }),
+          body: JSON.stringify({ name: form.name, email: form.email, message: form.message, website: honeypot }),
         });
 
         if (!response.ok) throw new Error('Contact email request failed.');
@@ -152,6 +153,12 @@ export default function Contact({ onNavigate }: Props) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Champ piege anti-robots : cache pour les humains */}
+              <input
+                type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+                value={honeypot} onChange={(e) => setHoneypot(e.target.value)}
+                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+              />
               {/* Name */}
               <div>
                 <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/50">

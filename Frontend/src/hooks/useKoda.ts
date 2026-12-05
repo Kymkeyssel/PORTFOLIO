@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Message, HermesAction } from '@/types/hermes';
+import type { Message, KodaAction } from '@/types/koda';
 import type { TabId, DomainId } from '@/data/portfolio';
 import {
-  streamHermesReply,
-  resetHermesHistory,
-  type HermesHistoryMessage,
-} from '@/lib/hermesClient';
+  streamKodaReply,
+  resetKodaHistory,
+  type KodaHistoryMessage,
+} from '@/lib/kodaClient';
 import { createRecruiterBriefPdf } from '@/lib/recruiterBrief';
 
-const STORAGE_KEY = 'hermes:messages:v1';
+const STORAGE_KEY = 'koda:messages:v1';
 const HISTORY_LIMIT = 20;
 
-interface UseHermesProps {
+interface UseKodaProps {
   lang: 'fr' | 'en';
   onNavigateTab?: (tabId: TabId) => void;
   onNavigateDomain?: (domainId: DomainId) => void;
@@ -24,8 +24,8 @@ const createWelcomeMessage = (lang: 'fr' | 'en'): Message => ({
   role: 'assistant',
   content:
     lang === 'fr'
-      ? 'Bonjour 👋\n\nJe suis Kym, l\'assistante IA de Keyssel Ymélé. Je peux vous aider à découvrir son univers professionnel.'
-      : 'Hello 👋\n\nI am Kym, Keyssel Ymélé\'s AI assistant. I can help you discover his professional universe.',
+      ? 'Bonjour 👋\n\nJe suis KODA (Keyssel\'s On-Demand Assistant), l\'assistant IA de Keyssel Ymélé. Tous ses projets sont chargés dans ma mémoire : par lequel commençons-nous ?'
+      : 'Hello 👋\n\nI am KODA (Keyssel\'s On-Demand Assistant), Keyssel Ymélé\'s AI assistant. All his projects are loaded in my memory: where shall we start?',
   timestamp: new Date(),
 });
 
@@ -63,20 +63,20 @@ function loadMessages(lang: 'fr' | 'en'): Message[] {
   }
 }
 
-export function useHermes({
+export function useKoda({
   lang,
   onNavigateTab,
   onNavigateDomain,
   onContactForm,
   onDownloadCV,
-}: UseHermesProps) {
+}: UseKodaProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(() => loadMessages(lang));
   const [streamingContent, setStreamingContent] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retriableMessage, setRetriableMessage] = useState<string | null>(null);
-  const [pendingAction, setPendingAction] = useState<HermesAction | null>(null);
+  const [pendingAction, setPendingAction] = useState<KodaAction | null>(null);
   const [briefGenerationStep, setBriefGenerationStep] = useState<'preparing' | 'organizing' | 'finalizing' | null>(null);
 
   // Références toujours à jour (corrige la race condition sur l'historique).
@@ -122,7 +122,7 @@ export function useHermes({
   }, []);
 
   const executeAction = useCallback(
-    (action: HermesAction) => {
+    (action: KodaAction) => {
       switch (action.type) {
         case 'navigate_tab':
           if (action.payload) onNavigateTab?.(action.payload as TabId);
@@ -144,7 +144,7 @@ export function useHermes({
   );
 
   const buildHistory = useCallback(
-    (source: Message[]): HermesHistoryMessage[] =>
+    (source: Message[]): KodaHistoryMessage[] =>
       source
         .filter((m) => m.id !== 'welcome')
         .slice(-HISTORY_LIMIT)
@@ -156,7 +156,7 @@ export function useHermes({
   );
 
   const performRequest = useCallback(
-    async (historyOverride?: HermesHistoryMessage[]) => {
+    async (historyOverride?: KodaHistoryMessage[]) => {
       busyRef.current = true;
       setIsTyping(true);
       setError(null);
@@ -171,7 +171,7 @@ export function useHermes({
       const history = historyOverride ?? buildHistory(messagesRef.current);
 
       try {
-        await streamHermesReply(
+        await streamKodaReply(
           history,
           langRef.current,
           {
@@ -339,7 +339,7 @@ export function useHermes({
       // ignore
     }
     // Réinitialise aussi l'historique en base (non bloquant, jamais bloquant pour l'UI).
-    resetHermesHistory().catch(() => {});
+    resetKodaHistory().catch(() => {});
   }, []);
 
   const confirmAction = useCallback(() => {
@@ -371,4 +371,4 @@ export function useHermes({
   };
 }
 
-export type UseHermesReturn = ReturnType<typeof useHermes>;
+export type UseKodaReturn = ReturnType<typeof useKoda>;

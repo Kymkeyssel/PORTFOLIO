@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { streamHermesReply, resetHermesHistory } from '@/lib/hermesClient';
+import { streamKodaReply, resetKodaHistory } from '@/lib/kodaClient';
 
 function sseResponse(events: string[], status = 200): Response {
   const body = events.map((e) => `data: ${e}\n\n`).join('');
@@ -9,7 +9,7 @@ function sseResponse(events: string[], status = 200): Response {
   });
 }
 
-describe('streamHermesReply', () => {
+describe('streamKodaReply', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -34,7 +34,7 @@ describe('streamHermesReply', () => {
       )
     );
 
-    await streamHermesReply(
+    await streamKodaReply(
       [{ role: 'user', content: 'Salut' }],
       'fr',
       {
@@ -67,7 +67,7 @@ describe('streamHermesReply', () => {
       )
     );
 
-    await streamHermesReply(
+    await streamKodaReply(
       [{ role: 'user', content: 'contact' }],
       'fr',
       {
@@ -99,7 +99,7 @@ describe('streamHermesReply', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     let reply = '';
-    await streamHermesReply(
+    await streamKodaReply(
       [{ role: 'user', content: 'x' }],
       'fr',
       {
@@ -125,7 +125,7 @@ describe('streamHermesReply', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(
-      streamHermesReply(
+      streamKodaReply(
         [{ role: 'user', content: 'x' }],
         'fr',
         { onDelta: () => {}, onDone: () => {} },
@@ -142,7 +142,7 @@ describe('streamHermesReply', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(
-      streamHermesReply(
+      streamKodaReply(
         [{ role: 'user', content: 'x' }],
         'fr',
         { onDelta: () => {}, onDone: () => {} },
@@ -159,7 +159,7 @@ describe('streamHermesReply', () => {
     );
 
     await expect(
-      streamHermesReply(
+      streamKodaReply(
         [{ role: 'user', content: 'x' }],
         'fr',
         { onDelta: () => {}, onDone: () => {} },
@@ -169,7 +169,7 @@ describe('streamHermesReply', () => {
   });
 });
 
-describe('resetHermesHistory', () => {
+describe('resetKodaHistory', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -185,11 +185,11 @@ describe('resetHermesHistory', () => {
       )
     );
 
-    await resetHermesHistory();
+    await resetKodaHistory();
 
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, options] = vi.mocked(fetch).mock.calls[0];
-    expect(url).toContain('/functions/v1/hermes');
+    expect(url).toContain('/functions/v1/koda');
     expect(options?.method).toBe('DELETE');
   });
 
@@ -199,8 +199,8 @@ describe('resetHermesHistory', () => {
       vi.fn().mockResolvedValue(new Response('err', { status: 500 }))
     );
 
-    await expect(resetHermesHistory()).rejects.toMatchObject({
-      name: 'HermesApiError',
+    await expect(resetKodaHistory()).rejects.toMatchObject({
+      name: 'KodaApiError',
     });
   });
 });

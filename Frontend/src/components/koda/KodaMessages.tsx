@@ -1,24 +1,24 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Clock3, RotateCcw } from 'lucide-react';
-import type { Message, HermesAction } from '@/types/hermes';
-import { HermesMessage } from './HermesMessage';
-import { HermesTyping } from './HermesTyping';
-import { HermesSuggestions, HermesQuickCards } from './HermesSuggestions';
-import { HermesActionConfirm } from './HermesActionConfirm';
-import { KymAvatar } from './KymAvatar';
+import type { Message, KodaAction } from '@/types/koda';
+import { KodaMessage } from './KodaMessage';
+import { KodaTyping } from './KodaTyping';
+import { KodaSuggestions, KodaQuickCards } from './KodaSuggestions';
+import { KodaActionConfirm } from './KodaActionConfirm';
+import { KodaAvatar } from './KodaAvatar';
 
-interface HermesMessagesProps {
+interface KodaMessagesProps {
   messages: Message[];
   streamingContent: string;
   isTyping: boolean;
   error: string | null;
   retriableMessage: string | null;
-  pendingAction: HermesAction | null;
+  pendingAction: KodaAction | null;
   lang: 'fr' | 'en';
   onSendMessage: (text: string) => void;
   onRetry: () => void;
-  onQuickAction: (action: HermesAction) => void;
+  onQuickAction: (action: KodaAction) => void;
   onDownloadBrief: () => void;
   briefGenerationStep: 'preparing' | 'organizing' | 'finalizing' | null;
   onConfirmAction: () => void;
@@ -32,12 +32,12 @@ function getErrorPresentation(error: string, lang: 'fr' | 'en') {
   if (quotaError) {
     return lang === 'fr'
       ? {
-          title: 'Kym est momentanément indisponible',
+          title: 'KODA est momentanément indisponible',
           message: 'La limite de réponses a été atteinte. Réessayez un peu plus tard.',
           Icon: Clock3,
         }
       : {
-          title: 'Kym is temporarily unavailable',
+          title: 'KODA is temporarily unavailable',
           message: 'The response limit has been reached. Please try again later.',
           Icon: Clock3,
         };
@@ -59,18 +59,18 @@ function getErrorPresentation(error: string, lang: 'fr' | 'en') {
 
   return lang === 'fr'
     ? {
-        title: 'Kym n’a pas pu répondre',
+        title: 'KODA n’a pas pu répondre',
         message: 'Un problème temporaire est survenu. Vous pouvez réessayer.',
         Icon: AlertTriangle,
       }
     : {
-        title: 'Kym could not reply',
+        title: 'KODA could not reply',
         message: 'A temporary issue occurred. You can try again.',
         Icon: AlertTriangle,
       };
 }
 
-export function HermesMessages({
+export function KodaMessages({
   messages,
   streamingContent,
   isTyping,
@@ -85,7 +85,7 @@ export function HermesMessages({
   briefGenerationStep,
   onConfirmAction,
   onCancelAction,
-}: HermesMessagesProps) {
+}: KodaMessagesProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll au bas lors de nouveaux messages ou d'une mise à jour du streaming.
@@ -101,9 +101,9 @@ export function HermesMessages({
     <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-white/15 scrollbar-track-transparent">
       {hasOnlyWelcome && !briefGenerationStep ? (
         <div className="flex flex-col items-center text-center mt-4">
-          {/* Avatar HERMES géant d'accueil */}
+          {/* Avatar KODA géant d'accueil */}
           <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-500 via-indigo-500 to-cyan-400 p-[1px] flex items-center justify-center mb-4 shadow-[0_0_24px_rgba(168,85,247,0.2)]">
-            <KymAvatar className="h-full w-full" />
+            <KodaAvatar className="h-full w-full" />
           </div>
 
           <h2 className="text-lg font-bold text-white tracking-tight font-sans">
@@ -112,27 +112,27 @@ export function HermesMessages({
 
           <p className="text-[12.5px] text-white/60 mt-2 px-4 leading-relaxed font-sans max-w-sm sm:px-8">
             {lang === 'fr'
-              ? 'Je suis Kym, l\'assistante IA de Keyssel Ymélé. Je peux vous aider à découvrir son univers professionnel.'
-              : 'I am Kym, Keyssel Ymélé\'s AI assistant. I can help you discover his professional universe.'}
+              ? 'Je suis KODA (Keyssel\'s On-Demand Assistant), l\'assistant IA de Keyssel Ymélé. Tous ses projets sont chargés dans ma mémoire : par lequel commençons-nous ?'
+              : 'I am KODA (Keyssel\'s On-Demand Assistant), Keyssel Ymélé\'s AI assistant. All his projects are loaded in my memory: where shall we start?'}
           </p>
 
           {/* Les 5 Grandes Cartes Interactives */}
-          <HermesQuickCards lang={lang} onCardClick={onQuickAction} onDownloadBrief={onDownloadBrief} />
+          <KodaQuickCards lang={lang} onCardClick={onQuickAction} onDownloadBrief={onDownloadBrief} />
         </div>
       ) : (
         // Liste des messages de la discussion
         <div className="flex flex-col min-h-full">
           {messages.map((msg, idx) => (
             <div key={msg.id || idx}>
-              <HermesMessage message={msg} />
+              <KodaMessage message={msg} />
 
-              {/* Suggestions sous la dernière réponse de HERMES */}
+              {/* Suggestions sous la dernière réponse de KODA */}
               {messages[messages.length - 1].id === msg.id &&
                 msg.role === 'assistant' &&
                 msg.suggestions &&
                 msg.suggestions.length > 0 &&
                 !isTyping && (
-                  <HermesSuggestions
+                  <KodaSuggestions
                     suggestions={msg.suggestions}
                     onSelect={onSendMessage}
                   />
@@ -143,7 +143,7 @@ export function HermesMessages({
                 msg.role === 'assistant' &&
                 pendingAction &&
                 !isTyping && (
-                  <HermesActionConfirm
+                  <KodaActionConfirm
                     action={pendingAction}
                     lang={lang}
                     onConfirm={onConfirmAction}
@@ -155,7 +155,7 @@ export function HermesMessages({
 
           {/* Réponse en streaming (texte partiel) */}
           {isStreaming && (
-            <HermesMessage
+            <KodaMessage
               message={{
                 id: 'streaming',
                 role: 'assistant',
@@ -166,7 +166,7 @@ export function HermesMessages({
           )}
 
           {/* Indicateur de saisie (avant le premier mot du stream) */}
-          {isTyping && !isStreaming && <HermesTyping />}
+          {isTyping && !isStreaming && <KodaTyping />}
           {briefGenerationStep && (
             <motion.div
               key={briefGenerationStep}
